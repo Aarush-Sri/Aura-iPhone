@@ -95,6 +95,11 @@ struct AppConfig: Codable, Equatable {
         let trimmed = apiBaseUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "http://localhost:8000" }
         var s = trimmed
+        if !s.contains("://") {
+            let lower = s.lowercased()
+            let isLocal = lower.hasPrefix("localhost") || lower.hasPrefix("127.") || lower.hasPrefix("192.168.") || lower.hasPrefix("10.")
+            s = (isLocal ? "http://" : "https://") + s
+        }
         while s.hasSuffix("/") { s.removeLast() }
         if s.lowercased().hasSuffix("/v1/assistant/message") {
             s = String(s.dropLast("/v1/assistant/message".count))

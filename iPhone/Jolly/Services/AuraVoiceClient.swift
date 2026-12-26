@@ -138,8 +138,14 @@ final class AuraVoiceClient: @unchecked Sendable {
 
         let next = pendingMessages.removeFirst()
         isSending = true
-        wsTask.send(next) { [weak self] _ in
+        wsTask.send(next) { [weak self] sendError in
             guard let self else { return }
+            if let sendError, self.isCurrentTask(wsTask) {
+                let msg = sendError.localizedDescription
+                Task { @MainActor [weak self] in
+                    self?.onError?("Voice send error: \(msg)")
+                }
+            }
             self.sendQueue.async {
                 self.isSending = false
                 self.pumpSendQueue()

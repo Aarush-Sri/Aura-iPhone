@@ -32,6 +32,7 @@ final class AppController: ObservableObject {
     @Published var inputText: String = ""
     @Published var serverHealthy: Bool?
     @Published var activeProviderSummary: String = ""
+    @Published var liveActivityStatus: String = "Idle"
 
     let spriteEngine = SpriteEngine()
     let notifications = NotificationManager()
@@ -219,6 +220,7 @@ final class AppController: ObservableObject {
 
         cancelTimers()
         notifications.stopSpeaking()
+        let hadWakeActive = wakeEngine.isListening
         wakeEngine.pauseForActiveTurn()
         audioEngine.flushPlayback()
         streamingReply = ""
@@ -232,10 +234,24 @@ final class AppController: ObservableObject {
         spriteEngine.play("listening", fallback: "idle")
         syncLiveActivity()
 
-        do {
-            try voiceClient.connect(config: config, apiKey: apiKey)
-        } catch {
-            failVoiceSession(error.localizedDescription)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let granted = await PcmAudioEngine.requestMicPermission()
+            guard self.isVoiceSessionActive else { return }
+            guard granted else {
+                self.failVoiceSession("Allow Microphone access in iOS Settings > Jolly.")
+                return
+            }
+            if hadWakeActive {
+                // Give iOS a brief window to release the wake-word audio session cleanly.
+                try? await Task.sleep(nanoseconds: 160_000_000)
+                guard self.isVoiceSessionActive else { return }
+            }
+            do {
+                try self.voiceClient.connect(config: self.config, apiKey: self.apiKey)
+            } catch {
+                self.failVoiceSession(error.localizedDescription)
+            }
         }
     }
 
@@ -686,14 +702,17 @@ final class AppController: ObservableObject {
         case .standby: mode = currentAlert != nil ? "alert" : "standby"
         case .idle: mode = currentAlert != nil ? "alert" : "paused"
         }
+        // Keep the Dynamic Island Live Activity running whenever enabled by the user
+        // so status is immediately visible across Standby, Voice, Alerts, and Ready states.
         liveActivity.sync(
-            enabled: config.liveActivityEnabled && (isWakeActive || isVoiceSessionActive || currentAlert != nil),
+            enabled: config.liveActivityEnabled,
             mode: mode,
             statusText: botState.label,
             detailText: currentAlert?.title ?? (isWakeActive ? "Say \"\(config.wakeWord)\"" : statusLabel),
             alertCount: activeAlertCount,
             wakeWord: config.wakeWord
         )
+        liveActivityStatus = liveActivity.lastStatus
     }
 
     private func haptic(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {

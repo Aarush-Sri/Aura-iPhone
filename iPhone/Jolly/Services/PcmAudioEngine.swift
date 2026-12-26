@@ -1,16 +1,16 @@
 import AVFoundation
 import Foundation
 
-/// Full-duplex PCM audio I/O tuned for both LAN and WAN/Cloudflare Tunnel jitter:
-/// - Mic capture resampled to 16 kHz mono Int16 PCM (60ms chunks, thread-safe buffer)
-/// - Speaker playback from 24 kHz mono Int16 PCM with:
-///   - Odd-byte remainder carry-over (prevents static/byte-swap corruption across split WS frames)
-///   - Adaptive jitter buffer (200ms pre-buffer, 80ms coalesced playback buffers)
-///   - Clean end-of-turn tail flush and barge-in/interrupt reset
+/// Full-duplex PCM audio I/O tuned for both LAN and WAN/Cloudflare Tunnel:
+/// - Mic capture uses native tap format (`format: nil`) + a rock-solid fractional-phase
+///   resampler to 16 kHz mono Int16 PCM (60ms chunks) — works at any hardware rate
+///   (48kHz / 44.1kHz / 32kHz / 24kHz / 16kHz), mono or stereo, Float32 or Int16.
+/// - Speaker playback from 24 kHz mono Int16 PCM with odd-byte carry-over,
+///   200ms jitter pre-buffer, 80ms coalesced playback chunks, and clean turn-end flush.
 final class PcmAudioEngine {
     static let inputSampleRate: Double = 16000
     static let outputSampleRate: Double = 24000
-    static let outputBytesPerSecond: Int = Int(outputSampleRate) * 2 // 48,000 B/s (48 B/ms)
+    static let outputBytesPerSecond: Int = Int(outputSampleRate) * 2 // 48,000 B/s
 
     var onMicChunk: ((Data) -> Void)?
     var onMicLevel: ((Double) -> Void)?
@@ -18,15 +18,22 @@ final class PcmAudioEngine {
 
     private let engine = AVAudioEngine()
     private let playerNode = AVAudioPlayerNode()
-    private let outputFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: PcmAudioEngine.outputSampleRate, channels: 1, interleaved: false)!
-    private var converter: AVAudioConverter?
+    private let outputFormat = AVAudioFormat(
+        commonFormat: .pcmFormatFloat32,
+        sampleRate: PcmAudioEngine.outputSampleRate,
+        channels: 1,
+        interleaved: false
+    )!
     private var isPlayerAttached = false
     private var isRunningMic = false
 
-    // Mic buffer state (protected by micLock because tap callback runs on an audio thread)
+    // Mic capture & resampler state (protected by micLock)
     private let micLock = NSLock()
     private var pcmSendBuffer = Data()
     private let chunkTargetBytes = 1920 // 60ms @ 16kHz mono 16-bit PCM
+    private var resamplePhase: Double = 0
+    private var lastMonoSample: Float = 0
+    private var lastLevelDispatch: CFTimeInterval = 0
 
     // Playback jitter buffer state (protected by bufferLock)
     private let bufferLock = NSLock()
@@ -37,34 +44,33 @@ final class PcmAudioEngine {
     private var playbackGeneration: UInt64 = 0
     private var drainTimer: DispatchSourceTimer?
 
-    /// Buffer 200ms of audio before starting playback (or resuming after an underrun)
-    /// to absorb Cloudflare Tunnel / cellular packet jitter without stuttering.
     private let prebufferBytes = 9600      // 200ms @ 24kHz mono Int16
-    /// Schedule smooth 80ms chunks into AVAudioPlayerNode to minimize boundary clicks/overhead.
     private let scheduleChunkBytes = 3840  // 80ms @ 24kHz mono Int16
-    /// If the stream pauses mid-turn with partial audio buffered, drain it after 260ms.
     private let stallDrainDelay: TimeInterval = 0.26
 
-    private static let pcm16OutFormat = AVAudioFormat(
-        commonFormat: .pcmFormatInt16,
-        sampleRate: PcmAudioEngine.inputSampleRate,
-        channels: 1,
-        interleaved: true
-    )!
+    static func requestMicPermission() async -> Bool {
+        await withCheckedContinuation { cont in
+            AVAudioApplication.requestRecordPermission { granted in
+                cont.resume(returning: granted)
+            }
+        }
+    }
 
     func configureAudioSession(forStandby: Bool = false) throws {
         let session = AVAudioSession.sharedInstance()
         var options: AVAudioSession.CategoryOptions = [
             .defaultToSpeaker,
             .allowBluetoothHFP,
-            .allowBluetoothA2DP,
-            .mixWithOthers
+            .allowBluetoothA2DP
         ]
         if forStandby {
-            // Keep session ducking friendly when playing audio in background
-            options.remove(.duckOthers)
+            options.insert(.mixWithOthers)
         }
-        try session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
+        try session.setCategory(
+            .playAndRecord,
+            mode: forStandby ? .measurement : .voiceChat,
+            options: options
+        )
         try session.setPreferredSampleRate(Self.inputSampleRate)
         try session.setPreferredIOBufferDuration(0.02)
         try session.setActive(true, options: [])
@@ -72,24 +78,33 @@ final class PcmAudioEngine {
 
     func startMicCapture() throws {
         guard !isRunningMic else { return }
-        try configureAudioSession()
+        try configureAudioSession(forStandby: false)
         attachPlayerIfNeeded()
 
         let input = engine.inputNode
         let hwFormat = input.outputFormat(forBus: 0)
         guard hwFormat.sampleRate > 0, hwFormat.channelCount > 0 else {
-            throw NSError(domain: "JollyAudio", code: 1, userInfo: [NSLocalizedDescriptionKey: "Microphone format unavailable."])
+            engine.reset()
+            let retryFormat = input.outputFormat(forBus: 0)
+            guard retryFormat.sampleRate > 0, retryFormat.channelCount > 0 else {
+                throw NSError(
+                    domain: "JollyAudio",
+                    code: 1,
+                    userInfo: [NSLocalizedDescriptionKey: "Microphone input unavailable. Check iOS Settings > Jolly > Microphone."]
+                )
+            }
         }
 
-        let conv = AVAudioConverter(from: hwFormat, to: Self.pcm16OutFormat)
-        conv?.sampleRateConverterQuality = AVAudioQuality.high.rawValue
         micLock.lock()
-        converter = conv
         pcmSendBuffer.removeAll(keepingCapacity: true)
+        resamplePhase = 0
+        lastMonoSample = 0
         micLock.unlock()
 
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: hwFormat) { [weak self] buffer, _ in
+        // Passing `format: nil` binds directly to the node's live native format so route
+        // changes (speaker / Bluetooth / HFP) never trigger a format-mismatch exception.
+        input.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buffer, _ in
             self?.handleInputBuffer(buffer)
         }
 
@@ -104,12 +119,12 @@ final class PcmAudioEngine {
     }
 
     func stopMicCapture() {
-        guard isRunningMic else { return }
         engine.inputNode.removeTap(onBus: 0)
         isRunningMic = false
         micLock.lock()
         pcmSendBuffer.removeAll()
-        converter = nil
+        resamplePhase = 0
+        lastMonoSample = 0
         micLock.unlock()
         DispatchQueue.main.async { [weak self] in
             self?.onMicLevel?(0)
@@ -196,6 +211,11 @@ final class PcmAudioEngine {
         if engine.isRunning {
             engine.stop()
         }
+        if isPlayerAttached {
+            engine.detach(playerNode)
+            isPlayerAttached = false
+        }
+        engine.reset()
     }
 
     // MARK: - Playback Jitter Buffer Helpers
@@ -204,7 +224,7 @@ final class PcmAudioEngine {
         attachPlayerIfNeeded()
         if !engine.isRunning {
             do {
-                try configureAudioSession()
+                try configureAudioSession(forStandby: false)
                 engine.prepare()
                 try engine.start()
             } catch {
@@ -216,7 +236,6 @@ final class PcmAudioEngine {
         }
     }
 
-    /// Extracts sample-aligned Int16 PCM chunks from `playbackPendingBytes`. Caller must hold `bufferLock`.
     private func drainReadyChunksLocked(forceTail: Bool) -> [Data] {
         var chunks: [Data] = []
 
@@ -229,7 +248,6 @@ final class PcmAudioEngine {
             }
         }
 
-        // Drain full 80ms aligned chunks while keeping any odd trailing byte for the next WS frame.
         while playbackPendingBytes.count >= scheduleChunkBytes {
             let chunk = Data(playbackPendingBytes.prefix(scheduleChunkBytes))
             playbackPendingBytes.removeFirst(scheduleChunkBytes)
@@ -260,7 +278,6 @@ final class PcmAudioEngine {
         }
         floatBuffer.frameLength = AVAudioFrameCount(sampleCount)
 
-        // Decode little-endian Int16 without assuming pointer alignment.
         data.withUnsafeBytes { raw in
             for i in 0..<sampleCount {
                 let offset = i * 2
@@ -292,8 +309,6 @@ final class PcmAudioEngine {
             }
             self.scheduledBuffers = max(0, self.scheduledBuffers - 1)
 
-            // If we hit the end of scheduled buffers while more bytes are queued,
-            // drain immediately (if enough or stream ended) or re-enter prebuffer to absorb jitter.
             if self.scheduledBuffers == 0 {
                 if self.playbackStreamEnded {
                     followUpChunks = self.drainReadyChunksLocked(forceTail: true)
@@ -365,51 +380,104 @@ final class PcmAudioEngine {
         isPlayerAttached = true
     }
 
-    private func handleInputBuffer(_ buffer: AVAudioPCMBuffer) {
-        micLock.lock()
-        let conv = converter
-        micLock.unlock()
-        guard let conv else { return }
+    // MARK: - Mic Capture & Direct Resampling (Any Format -> 16 kHz Mono Int16 PCM)
 
-        // Compute normalized RMS level matching desktop Boosted VU meter
+    private func handleInputBuffer(_ buffer: AVAudioPCMBuffer) {
         let frameLen = Int(buffer.frameLength)
-        if frameLen > 0, let floatData = buffer.floatChannelData?[0] {
-            var sumSq: Double = 0
+        let inRate = buffer.format.sampleRate
+        let channels = max(1, Int(buffer.format.channelCount))
+        guard frameLen > 0, inRate > 0 else { return }
+
+        // Extract mono Float32 samples regardless of whether hardware delivers Float32 or Int16.
+        var mono = [Float](repeating: 0, count: frameLen)
+        var sumSq: Double = 0
+
+        if let floatChannels = buffer.floatChannelData {
+            let stride = buffer.format.isInterleaved ? channels : 1
             for i in 0..<frameLen {
-                let s = Double(floatData[i])
-                sumSq += s * s
+                var acc: Float = 0
+                if buffer.format.isInterleaved {
+                    let base = i * stride
+                    for c in 0..<channels {
+                        acc += floatChannels[0][base + c]
+                    }
+                } else {
+                    for c in 0..<channels {
+                        acc += floatChannels[c][i]
+                    }
+                }
+                let s = acc / Float(channels)
+                mono[i] = s
+                sumSq += Double(s) * Double(s)
             }
+        } else if let int16Channels = buffer.int16ChannelData {
+            let stride = buffer.format.isInterleaved ? channels : 1
+            for i in 0..<frameLen {
+                var acc: Float = 0
+                if buffer.format.isInterleaved {
+                    let base = i * stride
+                    for c in 0..<channels {
+                        acc += Float(int16Channels[0][base + c]) / 32768.0
+                    }
+                } else {
+                    for c in 0..<channels {
+                        acc += Float(int16Channels[c][i]) / 32768.0
+                    }
+                }
+                let s = acc / Float(channels)
+                mono[i] = s
+                sumSq += Double(s) * Double(s)
+            }
+        } else {
+            return
+        }
+
+        // Throttle UI mic level updates to ~30 Hz.
+        let now = CACurrentMediaTime()
+        if now - lastLevelDispatch >= 0.032 {
+            lastLevelDispatch = now
             let rms = sqrt(sumSq / Double(frameLen))
-            let level = min(1.0, max(0.0, rms * 3.8))
+            let level = min(1.0, max(0.0, rms * 4.5))
             DispatchQueue.main.async { [weak self] in
                 self?.onMicLevel?(level)
             }
         }
 
-        let ratio = Self.inputSampleRate / buffer.format.sampleRate
-        let outCap = AVAudioFrameCount(ceil(Double(buffer.frameLength) * ratio) + 64)
-        guard let outBuf = AVAudioPCMBuffer(pcmFormat: Self.pcm16OutFormat, frameCapacity: outCap) else { return }
-
-        var consumed = false
-        var error: NSError?
-        let status = conv.convert(to: outBuf, error: &error) { _, outStatus in
-            if consumed {
-                outStatus.pointee = .noDataNow
-                return nil
-            }
-            consumed = true
-            outStatus.pointee = .haveData
-            return buffer
-        }
-
-        guard status != .error, error == nil, outBuf.frameLength > 0,
-              let int16Ptr = outBuf.int16ChannelData?[0] else {
-            return
-        }
-
+        // Resample to 16 kHz mono Int16 LE with continuous phase across callbacks.
+        let step = inRate / Self.inputSampleRate
+        var pcmBytes = Data()
         var chunksToSend: [Data] = []
+
         micLock.lock()
-        pcmSendBuffer.append(UnsafeBufferPointer(start: int16Ptr, count: Int(outBuf.frameLength)))
+        var phase = resamplePhase
+        let prev = lastMonoSample
+
+        if step <= 1.001 && step >= 0.999 {
+            pcmBytes.reserveCapacity(frameLen * 2)
+            for s in mono {
+                appendInt16LE(s, to: &pcmBytes)
+            }
+            phase = 0
+        } else {
+            let estimated = Int(Double(frameLen) / step) + 4
+            pcmBytes.reserveCapacity(estimated * 2)
+            while phase < Double(frameLen) {
+                let idx = Int(phase)
+                let frac = Float(phase - Double(idx))
+                let s0 = idx == 0 ? prev : mono[idx - 1]
+                let s1 = mono[min(idx, frameLen - 1)]
+                let sample = s0 + (s1 - s0) * frac
+                appendInt16LE(sample, to: &pcmBytes)
+                phase += step
+            }
+            phase -= Double(frameLen)
+            if phase < 0 { phase = 0 }
+        }
+
+        lastMonoSample = mono[frameLen - 1]
+        resamplePhase = phase
+        pcmSendBuffer.append(pcmBytes)
+
         while pcmSendBuffer.count >= chunkTargetBytes {
             chunksToSend.append(Data(pcmSendBuffer.prefix(chunkTargetBytes)))
             pcmSendBuffer.removeFirst(chunkTargetBytes)
@@ -419,5 +487,13 @@ final class PcmAudioEngine {
         for chunk in chunksToSend {
             onMicChunk?(chunk)
         }
+    }
+
+    private func appendInt16LE(_ sample: Float, to data: inout Data) {
+        let clamped = max(-1.0, min(1.0, sample))
+        let scaled = Int16(clamped * 32767.0)
+        let bits = UInt16(bitPattern: scaled)
+        data.append(UInt8(bits & 0xFF))
+        data.append(UInt8((bits >> 8) & 0xFF))
     }
 }

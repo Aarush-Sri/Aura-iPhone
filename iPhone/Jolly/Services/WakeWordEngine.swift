@@ -2,17 +2,25 @@ import AVFoundation
 import Foundation
 import Speech
 
-/// Always-on wake-word listener using on-device `SFSpeechRecognizer`.
-/// Keeps an `AVAudioSession` active under `UIBackgroundModes = [audio]` so it continues listening
-/// while the app is backgrounded or the screen is locked, and seamlessly rolls recognition tasks
-/// every ~50 seconds to bypass Apple's ~60-second continuous recognition limit.
+/// Always-on wake-word listener using `SFSpeechRecognizer`.
+/// - Strips punctuation before matching so Apple's `"Hey, Jolly!"` reliably triggers `"hey jolly"`.
+/// - Auto-falls back from on-device to standard recognition if the local speech asset isn't available.
+/// - Protects the recognition request with a lock to eliminate audio-tap race conditions.
+/// - Uses `format: nil` on `installTap` and resets `AVAudioEngine` cleanly across route changes.
 final class WakeWordEngine {
     var onWakeDetected: ((String) -> Void)?
     var onStatusChanged: ((Bool, String) -> Void)?
     var onError: ((String) -> Void)?
 
-    private let recognizer: SFSpeechRecognizer? = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    private lazy var recognizer: SFSpeechRecognizer? = {
+        if let us = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), us.isAvailable {
+            return us
+        }
+        return SFSpeechRecognizer(locale: Locale.current) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    }()
+
     private let audioEngine = AVAudioEngine()
+    private let reqLock = NSLock()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var cycleTimer: Timer?
@@ -23,6 +31,9 @@ final class WakeWordEngine {
     private(set) var isStandbyDesired = false
 
     private var lastTranscriptSeen = ""
+    private var sessionStartTime: Date = .distantPast
+    private var quickOnDeviceFailures = 0
+    private var allowOnDevice = true
 
     init() {
         NotificationCenter.default.addObserver(
@@ -59,28 +70,34 @@ final class WakeWordEngine {
     }
 
     func updateWakeWord(_ phrase: String) {
-        let normalized = phrase.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let normalized = Self.normalize(phrase)
         wakePhrase = normalized.isEmpty ? "hey jolly" : normalized
     }
 
     func start(wakeWord: String) {
         updateWakeWord(wakeWord)
         isStandbyDesired = true
-        startSession()
+        quickOnDeviceFailures = 0
+        allowOnDevice = true
+        DispatchQueue.main.async { [weak self] in
+            self?.startSession()
+        }
     }
 
-    /// Temporarily pauses wake listening (e.g., while streaming voice or speaking TTS) without forgetting standby intent.
     func pauseForActiveTurn() {
         teardownRecognition(keepDesired: true)
         DispatchQueue.main.async { [weak self] in
-            self?.onStatusChanged?(false, "Paused for active turn")
+            self?.onStatusChanged?(false, "Active turn")
         }
     }
 
     func resumeIfDesired() {
         guard isStandbyDesired, !isListening else { return }
-        cooldownUntil = Date().addingTimeInterval(0.75)
-        startSession()
+        cooldownUntil = Date().addingTimeInterval(0.8)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard let self, self.isStandbyDesired, !self.isListening else { return }
+            self.startSession()
+        }
     }
 
     func stop() {
@@ -103,6 +120,7 @@ final class WakeWordEngine {
 
         teardownRecognition(keepDesired: true)
         lastTranscriptSeen = ""
+        sessionStartTime = Date()
 
         do {
             let session = AVAudioSession.sharedInstance()
@@ -111,59 +129,90 @@ final class WakeWordEngine {
                 mode: .measurement,
                 options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP, .mixWithOthers]
             )
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            try session.setActive(true, options: [])
 
             let req = SFSpeechAudioBufferRecognitionRequest()
             req.shouldReportPartialResults = true
             req.taskHint = .dictation
-            if recognizer.supportsOnDeviceRecognition {
+            if allowOnDevice && recognizer.supportsOnDeviceRecognition {
                 req.requiresOnDeviceRecognition = true
             }
-            // Bias recognizer toward the wake phrase so detection is snappier
             req.contextualStrings = [wakePhrase, "hey jolly", "jolly", "ok jolly"]
+
+            reqLock.lock()
             request = req
+            reqLock.unlock()
 
             let input = audioEngine.inputNode
             let format = input.outputFormat(forBus: 0)
-            guard format.sampleRate > 0 else {
-                throw NSError(domain: "JollyWake", code: 2, userInfo: [NSLocalizedDescriptionKey: "No microphone input format."])
+            guard format.sampleRate > 0, format.channelCount > 0 else {
+                audioEngine.reset()
+                let retryFormat = input.outputFormat(forBus: 0)
+                guard retryFormat.sampleRate > 0, retryFormat.channelCount > 0 else {
+                    throw NSError(
+                        domain: "JollyWake",
+                        code: 2,
+                        userInfo: [NSLocalizedDescriptionKey: "No microphone input available."]
+                    )
+                }
             }
 
             input.removeTap(onBus: 0)
-            input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
-                self?.request?.append(buffer)
+            input.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buffer, _ in
+                guard let self else { return }
+                self.reqLock.lock()
+                let activeReq = self.request
+                self.reqLock.unlock()
+                activeReq?.append(buffer)
             }
 
             audioEngine.prepare()
             try audioEngine.start()
 
             isListening = true
+            let modeLabel = (allowOnDevice && recognizer.supportsOnDeviceRecognition) ? "on-device" : "live"
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                self.onStatusChanged?(true, "Listening for \"\(self.wakePhrase)\"")
+                self.onStatusChanged?(true, "Listening · \"\(self.wakePhrase)\" (\(modeLabel))")
             }
 
             task = recognizer.recognitionTask(with: req) { [weak self] result, error in
                 guard let self else { return }
                 if let result {
-                    let transcript = result.bestTranscription.formattedString.lowercased()
-                    if transcript != self.lastTranscriptSeen {
-                        self.lastTranscriptSeen = transcript
-                        self.evaluateTranscript(transcript)
+                    let raw = result.bestTranscription.formattedString
+                    let normalized = Self.normalize(raw)
+                    if normalized != self.lastTranscriptSeen {
+                        self.lastTranscriptSeen = normalized
+                        self.evaluateTranscript(normalized)
                     }
                 }
 
-                if error != nil || (result?.isFinal ?? false) {
+                if let error {
+                    let elapsed = Date().timeIntervalSince(self.sessionStartTime)
+                    let nsErr = error as NSError
+                    // If on-device recognition fails quickly (e.g. missing offline asset), fall back automatically.
+                    if self.allowOnDevice && elapsed < 3.0 && nsErr.code != 216 && nsErr.code != 301 {
+                        self.quickOnDeviceFailures += 1
+                        if self.quickOnDeviceFailures >= 2 {
+                            self.allowOnDevice = false
+                        }
+                    }
                     if self.isStandbyDesired && !self.isRestarting {
                         self.scheduleRestart(delay: 0.45)
+                    }
+                } else if result?.isFinal ?? false {
+                    if self.isStandbyDesired && !self.isRestarting {
+                        self.scheduleRestart(delay: 0.35)
                     }
                 }
             }
 
-            // Proactively cycle recognition before Apple's ~60s hard session limit.
-            cycleTimer = Timer.scheduledTimer(withTimeInterval: 48.0, repeats: false) { [weak self] _ in
-                guard let self, self.isStandbyDesired else { return }
-                self.scheduleRestart(delay: 0.15)
+            DispatchQueue.main.async { [weak self] in
+                self?.cycleTimer?.invalidate()
+                self?.cycleTimer = Timer.scheduledTimer(withTimeInterval: 45.0, repeats: false) { [weak self] _ in
+                    guard let self, self.isStandbyDesired else { return }
+                    self.scheduleRestart(delay: 0.15)
+                }
             }
         } catch {
             isListening = false
@@ -174,20 +223,23 @@ final class WakeWordEngine {
         }
     }
 
-    private func evaluateTranscript(_ transcript: String) {
-        guard Date() >= cooldownUntil else { return }
+    private func evaluateTranscript(_ normalizedTranscript: String) {
+        guard Date() >= cooldownUntil, !normalizedTranscript.isEmpty else { return }
 
-        // Support minor phonetic variations when the wake word is the default "hey jolly"
         var candidates = [wakePhrase]
         if wakePhrase == "hey jolly" {
-            candidates.append(contentsOf: ["hey joly", "hey dolly", "hey golly", "hey charlie", "a jolly", "hey jollie"])
+            candidates.append(contentsOf: [
+                "hey joly", "hey jollie", "hey jollys", "hey dolly", "hey golly",
+                "hey holly", "hey molly", "hey charlie", "hey joey", "a jolly",
+                "ok jolly", "okay jolly", "yo jolly", "hi jolly"
+            ])
         }
 
         for phrase in candidates {
-            if let range = transcript.range(of: phrase) {
-                let trailing = String(transcript[range.upperBound...])
-                    .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters))
-                cooldownUntil = Date().addingTimeInterval(2.0)
+            if let range = normalizedTranscript.range(of: phrase) {
+                let trailing = String(normalizedTranscript[range.upperBound...])
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                cooldownUntil = Date().addingTimeInterval(2.2)
                 teardownRecognition(keepDesired: true)
                 DispatchQueue.main.async { [weak self] in
                     self?.onWakeDetected?(trailing)
@@ -195,6 +247,20 @@ final class WakeWordEngine {
                 return
             }
         }
+    }
+
+    private static func normalize(_ text: String) -> String {
+        let lower = text.lowercased()
+        let stripped = lower.unicodeScalars.map { scalar -> Character in
+            if CharacterSet.alphanumerics.contains(scalar) || CharacterSet.whitespacesAndNewlines.contains(scalar) {
+                return Character(scalar)
+            }
+            return " "
+        }
+        return String(stripped)
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 
     private func scheduleRestart(delay: TimeInterval) {
@@ -213,15 +279,23 @@ final class WakeWordEngine {
     private func teardownRecognition(keepDesired: Bool) {
         cycleTimer?.invalidate()
         cycleTimer = nil
+
         task?.cancel()
         task = nil
-        request?.endAudio()
+
+        reqLock.lock()
+        let oldReq = request
         request = nil
+        reqLock.unlock()
+        oldReq?.endAudio()
+
+        audioEngine.inputNode.removeTap(onBus: 0)
         if audioEngine.isRunning {
-            audioEngine.inputNode.removeTap(onBus: 0)
             audioEngine.stop()
         }
+        audioEngine.reset()
         isListening = false
+
         if !keepDesired {
             isStandbyDesired = false
         }
@@ -243,7 +317,7 @@ final class WakeWordEngine {
             let optsRaw = info[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
             let opts = AVAudioSession.InterruptionOptions(rawValue: optsRaw)
             if opts.contains(.shouldResume) && isStandbyDesired {
-                scheduleRestart(delay: 0.5)
+                scheduleRestart(delay: 0.55)
             }
         @unknown default:
             break
@@ -252,7 +326,6 @@ final class WakeWordEngine {
 
     @objc private func handleRouteChange(_ notification: Notification) {
         guard isStandbyDesired, isListening else { return }
-        // Safely re-bind the tap when AirPods/Bluetooth audio routes connect or disconnect.
-        scheduleRestart(delay: 0.6)
+        scheduleRestart(delay: 0.65)
     }
 }

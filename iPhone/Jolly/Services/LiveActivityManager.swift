@@ -4,8 +4,12 @@ import ActivityKit
 #endif
 
 /// Manages Jolly's Dynamic Island & Lock Screen Live Activity.
+/// Properly re-creates an activity if the user dismissed the previous one,
+/// and surfaces diagnostic status when Live Activities are unavailable.
 @MainActor
 final class LiveActivityManager {
+    private(set) var lastStatus: String = "Idle"
+
     #if canImport(ActivityKit)
     private var currentActivity: Activity<JollyActivityAttributes>?
     #endif
@@ -19,8 +23,14 @@ final class LiveActivityManager {
         wakeWord: String
     ) {
         #if canImport(ActivityKit)
-        guard enabled, ActivityAuthorizationInfo().areActivitiesEnabled else {
+        guard enabled else {
             endAll()
+            lastStatus = "Disabled"
+            return
+        }
+
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+            lastStatus = "Off in iOS Settings"
             return
         }
 
@@ -32,13 +42,25 @@ final class LiveActivityManager {
             wakeWord: wakeWord
         )
 
-        if let existing = currentActivity {
+        // Reuse an active activity if present; clear stale/dismissed references.
+        if let existing = currentActivity, existing.activityState == .active {
+            lastStatus = "Active"
             Task {
                 await existing.update(ActivityContent(state: state, staleDate: nil))
             }
             return
         }
 
+        if let active = Activity<JollyActivityAttributes>.activities.first(where: { $0.activityState == .active }) {
+            currentActivity = active
+            lastStatus = "Active"
+            Task {
+                await active.update(ActivityContent(state: state, staleDate: nil))
+            }
+            return
+        }
+
+        currentActivity = nil
         do {
             let attrs = JollyActivityAttributes(assistantName: "Jolly")
             currentActivity = try Activity.request(
@@ -46,9 +68,12 @@ final class LiveActivityManager {
                 content: ActivityContent(state: state, staleDate: nil),
                 pushType: nil
             )
+            lastStatus = "Active"
         } catch {
-            // Silently ignore if Live Activities are disabled by user or sideloader strips the extension
+            lastStatus = "Unavailable: \(error.localizedDescription)"
         }
+        #else
+        lastStatus = "Unsupported"
         #endif
     }
 

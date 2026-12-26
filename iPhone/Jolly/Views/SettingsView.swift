@@ -51,7 +51,7 @@ struct SettingsView: View {
                             Divider().overlay(JollyTheme.divider)
                             toggleRow("Auto-Send Trailing Command", subtitle: "\"Hey Jolly, turn on AC\" sends instantly", isOn: $draft.autoSendAfterWake)
                             Divider().overlay(JollyTheme.divider)
-                            toggleRow("Dynamic Island Live Activity", subtitle: "Shows Jolly status on Lock Screen & Island", isOn: $draft.liveActivityEnabled)
+                            toggleRow("Dynamic Island Live Activity", subtitle: "Status: \(controller.liveActivityStatus)", isOn: $draft.liveActivityEnabled)
                         }
 
                         sectionCard("ALERTS & INTERFACE") {
@@ -99,7 +99,8 @@ struct SettingsView: View {
     private func sectionCard<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                .tracking(1.4)
                 .foregroundStyle(JollyTheme.textMuted)
                 .padding(.leading, 4)
 
