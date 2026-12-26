@@ -82,7 +82,7 @@ final class PcmAudioEngine {
         }
 
         let conv = AVAudioConverter(from: hwFormat, to: Self.pcm16OutFormat)
-        conv?.sampleRateConverterQuality = .high
+        conv?.sampleRateConverterQuality = AVAudioQuality.high.rawValue
         micLock.lock()
         converter = conv
         pcmSendBuffer.removeAll(keepingCapacity: true)

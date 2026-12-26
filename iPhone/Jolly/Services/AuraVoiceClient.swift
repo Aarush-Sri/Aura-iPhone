@@ -185,19 +185,21 @@ final class AuraVoiceClient: @unchecked Sendable {
         return _isConnected && task === wsTask
     }
 
+    private func clearTaskIfCurrent(_ wsTask: URLSessionWebSocketTask) -> Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        if task === wsTask {
+            _isConnected = false
+            _isReady = false
+            task = nil
+            return true
+        }
+        return false
+    }
+
     private func receiveLoop(_ wsTask: URLSessionWebSocketTask) async {
         defer {
-            var shouldNotifyDisconnect = false
-            stateLock.lock()
-            if task === wsTask {
-                _isConnected = false
-                _isReady = false
-                task = nil
-                shouldNotifyDisconnect = true
-            }
-            stateLock.unlock()
-
-            if shouldNotifyDisconnect {
+            if clearTaskIfCurrent(wsTask) {
                 Task { @MainActor [weak self] in
                     self?.onDisconnected?()
                 }
