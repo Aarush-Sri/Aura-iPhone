@@ -145,7 +145,7 @@ final class WakeWordEngine {
 
             let input = audioEngine.inputNode
             let format = input.outputFormat(forBus: 0)
-            guard format.sampleRate > 0, format.channelCount > 0 else {
+            if format.sampleRate <= 0 || format.channelCount == 0 {
                 audioEngine.reset()
                 let retryFormat = input.outputFormat(forBus: 0)
                 guard retryFormat.sampleRate > 0, retryFormat.channelCount > 0 else {

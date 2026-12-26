@@ -83,7 +83,7 @@ final class PcmAudioEngine {
 
         let input = engine.inputNode
         let hwFormat = input.outputFormat(forBus: 0)
-        guard hwFormat.sampleRate > 0, hwFormat.channelCount > 0 else {
+        if hwFormat.sampleRate <= 0 || hwFormat.channelCount == 0 {
             engine.reset()
             let retryFormat = input.outputFormat(forBus: 0)
             guard retryFormat.sampleRate > 0, retryFormat.channelCount > 0 else {
