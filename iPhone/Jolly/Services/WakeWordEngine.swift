@@ -109,7 +109,7 @@ final class WakeWordEngine {
             try session.setCategory(
                 .playAndRecord,
                 mode: .measurement,
-                options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP, .mixWithOthers]
+                options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP, .mixWithOthers]
             )
             try session.setActive(true, options: .notifyOthersOnDeactivation)
 

@@ -34,7 +34,7 @@ final class PcmAudioEngine {
         let session = AVAudioSession.sharedInstance()
         var options: AVAudioSession.CategoryOptions = [
             .defaultToSpeaker,
-            .allowBluetooth,
+            .allowBluetoothHFP,
             .allowBluetoothA2DP,
             .mixWithOthers
         ]
