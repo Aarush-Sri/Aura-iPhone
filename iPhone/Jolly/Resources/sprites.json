@@ -1,0 +1,90 @@
+﻿{
+    "sheetPath":  "hoodie_bot_sprite_sheet.png",
+    "cellWidth":  424,
+    "cellHeight":  380,
+    "columns":  6,
+    "rows":  6,
+    "defaultScale":  0.24,
+    "animations":  {
+                       "idle":  {
+                                    "row":  2,
+                                    "frames":  4,
+                                    "frameSequence":  [
+                                                          0,
+                                                          0,
+                                                          1,
+                                                          0,
+                                                          2,
+                                                          0,
+                                                          0,
+                                                          3
+                                                      ],
+                                    "fps":  4,
+                                    "loop":  true,
+                                    "description":  "Calm default breathing, glancing, and blinking"
+                                },
+                       "listening":  {
+                                         "row":  2,
+                                         "frames":  3,
+                                         "frameSequence":  [
+                                                               0,
+                                                               1,
+                                                               2,
+                                                               1
+                                                           ],
+                                         "fps":  6,
+                                         "loop":  true,
+                                         "description":  "Attentive bounce while listening to user voice"
+                                     },
+                       "thinking":  {
+                                        "row":  1,
+                                        "frames":  6,
+                                        "fps":  6,
+                                        "loop":  true,
+                                        "description":  "Raised brow with thinking dots rising"
+                                    },
+                       "talking":  {
+                                       "row":  3,
+                                       "frames":  4,
+                                       "frameSequence":  [
+                                                             0,
+                                                             1,
+                                                             2,
+                                                             3,
+                                                             2,
+                                                             1
+                                                         ],
+                                       "fps":  8,
+                                       "loop":  true,
+                                       "description":  "Speaking mouth animation"
+                                   },
+                       "happy":  {
+                                     "row":  0,
+                                     "frames":  4,
+                                     "fps":  6,
+                                     "loop":  true,
+                                     "description":  "Big joyful smile with sparkles"
+                                 },
+                       "surprised":  {
+                                         "row":  3,
+                                         "frames":  4,
+                                         "fps":  6,
+                                         "loop":  false,
+                                         "description":  "Wide eyes and open mouth surprise"
+                                     },
+                       "sleepy":  {
+                                      "row":  4,
+                                      "frames":  6,
+                                      "fps":  4,
+                                      "loop":  true,
+                                      "description":  "Closed eyes with Zzz floating"
+                                  },
+                       "annoyed":  {
+                                       "row":  5,
+                                       "frames":  4,
+                                       "fps":  4,
+                                       "loop":  true,
+                                       "description":  "Furrowed brow grumpy stare with dots"
+                                   }
+                   }
+}

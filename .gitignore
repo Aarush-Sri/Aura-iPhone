@@ -1,0 +1,5 @@
+# Local secrets written by `elevenlabs onboard`
+/.env
+
+# Desktop build/test artifacts
+/desktop/tests/bin/

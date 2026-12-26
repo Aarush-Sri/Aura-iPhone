@@ -1,0 +1,1090 @@
+{
+  "skills": {
+    "accessible-ui-aria": {
+      "computedHash": "ac2c36c348ad79274109d4280c135f32c819d46db4f8cc46d08ed62b24eaa53f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:a63d05d4967a40cc9250c16b3a0c1df2f32bd4128ea35170d93251b5787d6c32"
+    },
+    "admin-panel-shadcn": {
+      "computedHash": "e0eef5b880bd8e32e961fb507f4888424b7b17c65de09534eaee13071d533a97",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:dcbddee2dd914d5e044733483204b6c56099d903ae78898d2dd8bd7dbfc4f606"
+    },
+    "ai-agent-architecture": {
+      "computedHash": "8158bacd44dd4e64058f4a4457d5d48413b40f4ac5fb75280edae1e0b8c093d8",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c8c50f6976546ec59c212df0cde7842dee74ff5cd6bf4b422039cb909fc1138f"
+    },
+    "ai-agent-best-practices": {
+      "computedHash": "9ddf89db706a73642cb562bf6d17e9f3b36e0c6199473ac74906e17edeafd904",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4f36c1093daf41bbf7bacf08d091103fe1c54e1f39d3c7e0ca954549fb11479e"
+    },
+    "ai-image-best-practices": {
+      "computedHash": "a9ad682a930a2c4bb53daa264f86745c3460cdefeef139a58ca4e73aa3260ff0",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:7bad526bfff0cce272d30fd6ec88c5b952cc94d3e5cccc5dc4375b6454390723"
+    },
+    "ai-video-architecture": {
+      "computedHash": "9a9497f1562b7b2918d95b7a626c2469be46d2bd0d41419e94e8f414282f1693",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:79576b800f12c4573720f44756a07c34d590d2c01b59a87fdfcede720a6ecd2a"
+    },
+    "ai-video-best-practices": {
+      "computedHash": "24b3b73788b2b7bc668385beb77cbb439eb21b76faaa1c9ba5aff9175beeb9a2",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c5f6d1fb9b9056da745010cac3bc363c5aecc48dd55843c69b97c5f65b667ef0"
+    },
+    "android": {
+      "computedHash": "9ba79f9d04178be5cf7f9ecf6f0ccd8c8b698517ba0b2f2a0ecbb9ffedbf16af",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f59faa55035584ecc5324a12ffdd530f2333239129a87d49eb20ff5195425671"
+    },
+    "anti-ui-slop": {
+      "computedHash": "97ee340e567cf2c3be82d6c7a7ecda0dcbd72fffde8d017444aad51ef3163a5b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:d145742b164ba33a399be36ec8c6912f71c929a9261582e3194db357eb92365e"
+    },
+    "apple-design": {
+      "computedHash": "e9f3dd619b0d6a35f679eff0592af864e6b936c803c26db64a591c898a214151",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:a201977f4cbec63e55b440b1086feedd42457a6f466072dff90fe34e79611c8e"
+    },
+    "auth-best-practices": {
+      "computedHash": "f9e38e7755c2ed81ec07a0ceaf900e01c578eb791e8ec75a024a8a7c37836330",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:2269eccb34e635cbc261936e0cbd5ea529c42499e6f79d118a86c20949d173fc"
+    },
+    "auth-forms-shadcn": {
+      "computedHash": "36ff6040a803f917d6318f25db64ecdb43d36dfe1148b1783a132b2ae129fda6",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:078fb6c7a9ac490ddb0b92f628a9c88ee525fbd30dc53afeef591f09deadd358"
+    },
+    "authenticode-signtool": {
+      "computedHash": "2b3bf2291e07d4551ecc4cfbb2cf2cb974e371839beab4a26b647f617d62c03b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:660c9a25801f48cd0fb1a04de75bb09978ba419a6659eef0f644128771ee428b"
+    },
+    "bento-grid-tailwind": {
+      "computedHash": "70cb4c2f99ed8f4e3c61c129321bfd3c02926638fcb8acfe697635a31134b0a5",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:eeb685c3db89f5900e4e88e48d930c97ea8c21074d19f8fa5a102ae8ac25e09f"
+    },
+    "browser-agent-best-practices": {
+      "computedHash": "f903b0328f6929a0c52c3704ba40f89bd5c3b0b3635b37187c80e9858e87edfb",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:0c1a24e2c1fbf318cf85313c4de312fb202056745b1fe9fc66f037e797ad8ed7"
+    },
+    "claude-code-architecture": {
+      "computedHash": "a13b06cfc4bbe720b2648acad981d5e78d36931ad22049361bf6e91f5b228a10",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:2a70110420eb8f1a1c0f56b35f024b04ae377557c3a29e24a324e51e901f38cd"
+    },
+    "cloudflare-best-practices": {
+      "computedHash": "1e5d2b0e52078714ad0fa711f301c452c083372e54cd1bd3329a933c183c49b8",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:6190c0d8e84c353b582bf6549655ad151603df273fdaca10599245163a5f0bb9"
+    },
+    "clsx-tailwind-merge": {
+      "computedHash": "837c056bff7e26eabfb0f2ca21475edc9dadbf53138584b933278568eeb08a97",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:1ea332d3cb534cf2909e40140781d95bb0228ccb90f6ad4a2b22d7488823f140"
+    },
+    "codex-architecture": {
+      "computedHash": "b2000e446dffa950a004e26c499dc10e2438b1426affbba2dbb868e04fded941",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:d188c8ffb96ead83259bcac19864290efd1c02fc91951e55b5c0bdfb2b33aa56"
+    },
+    "color-contrast-wcag": {
+      "computedHash": "7c667b241dfb34c9f167233001b990d55660261d2aa0e8584d6411988982013f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ecd8274decb6b1277325c01d2cade9c6e412fe05c01dd7ee5f64a1236d4409c4"
+    },
+    "command-k-menu": {
+      "computedHash": "9ee6b5279d199f99d027012016d473b194d68838d5286a3c3de1f0beb705273b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:6f82d5182d3b8aeb94598f16020b8e8de2a2c627912835ef4518abe2fcaede61"
+    },
+    "css": {
+      "computedHash": "baa7fdf12a2a70d2b4631fe0bd8be4dcf715597cf1bcf968bfdbff70b253d322",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ed5b24f63e4ec247449bed18623615f00732b77c047d5b57b3fd74af887aa528"
+    },
+    "css-variables-theming": {
+      "computedHash": "d98db4051cf2f0c43f28f160c643af0315f1719e80063f0ae7a31b081ca01eb3",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:933b94bca3a368388dd34db899774629130e3806c6d74fac0e5e882411bde1f6"
+    },
+    "cursor-architecture": {
+      "computedHash": "f24cb3a2b922fa90aeaf82f239b034ca32e6ddc28501af799ce5808d12432c28",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:17e540b88aade8f99a471d3a363eee4666de0c56dee5c843fc2c3cfe21f69a11"
+    },
+    "cva-class-variance": {
+      "computedHash": "2aa00b24c07d7e14b6185afe78d6dc6f4d03ca07964da887d1c317f42de5ceca",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:3e11bcf6639bf3e1100439427eb7379aa1e2706b27b603929d19c261333faf7e"
+    },
+    "design": {
+      "computedHash": "f3bb67e32aa8047468c52e2c86ca1e61d9aa9f50e84c28e2f6240b6c0fac28f6",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:cc004ff739a4ee342d8ce057e88b09e8efbb107749d79b2dbdfa67a5a802f405"
+    },
+    "design-mobile-apps": {
+      "computedHash": "a9d11fecfb134f7d2cbc4f455ee53f4758e92cd712e00d252ab1da9ee773b6bf",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:8c901c8d4d6ddefd7f619b4a1eb825cfbf229e43aa154b308d6c6b9ddf5f6fd8"
+    },
+    "design-system": {
+      "computedHash": "2f6160b3ccc1cbc6fa4fc51a971aad9e2b05829e35d132b9b4152f0df2d296e6",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f51489dece58ee0313447e85a6ef2711e9b37a2a6eab1bcde7fccea556917bb5"
+    },
+    "design-taste-frontend": {
+      "computedHash": "f5cd76918437c82b1ca53520071df08c5c0dcd2515bb41394c3d0ad50676453b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:793cde370cab4c227468c65dd430504b5c3f303de5b586579408a4a1979a684b"
+    },
+    "design-taste-frontend-v1": {
+      "computedHash": "6d949b12aff613a5f112dfacd923da30595d04457ed6ddccddd5cb9e3e0d9758",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:e6cf38d010f15c5b3ae24ffe73e6e1556e13188ab87cadae6c884cfa4f24a1f0"
+    },
+    "design-tokens-w3c": {
+      "computedHash": "dbe68b1eafbdf02826d3d809e617bd7441f669ecff20e0662de8d602ad1d2d97",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:69fcb7b885f505415d9233dbffa27d8b1927136b00f49bfbe4e9a89e4f16be13"
+    },
+    "docker-best-practices": {
+      "computedHash": "a044d71cf2e9300df2425b778a86843e21e8f98f827807b8b32cbec97dfc9ffc",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:5774d1304524470c67db2e89d8f97843833d49c43e3ac5b05de9accf98f7c502"
+    },
+    "dotnet-aspire-orchestration": {
+      "computedHash": "6c9a638a8bc48aad6e2c0b788f0683a160dcc4949ba791e3b14703ec787b4b95",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:296944971c02ca458d54020940eeeda487c92bb3ed8f44fe84140e12214b90d2"
+    },
+    "drizzle-best-practices": {
+      "computedHash": "84613c5a83ab790624bd28ce63f21743966861c16b82d6d1a721ff3a033a9e3e",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:a793b2ecb555c12bb8c698b92ef395679ad33734e9c5e18d7b08565791a8a1b3"
+    },
+    "emil-design-eng": {
+      "computedHash": "c115f7d515ebb138470baa392132f8148ce092b5fa2e1cf4cf59c0ea2cc127f9",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:02a7255ff40bf3d99cd08ecc2241fc92c43ed26a471a79f139ea072f783b88a3"
+    },
+    "empty-state-ui": {
+      "computedHash": "b108ebba3c98004ef06327779e2ae3ca490557a9068208cf844827f300b17dd0",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4d27e54c38035572f7587c354aab118708d6dd8baa4f639876821ae7023db6fd"
+    },
+    "expo-tailwind-setup": {
+      "computedHash": "2ba7d362d862f37cd41c9a43c741cabb6edfd3fe809e18263a86289c24c33265",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:7f700d3ce1f8821ae6b24e7d947bb5a2599406fa84c8f11aa2f240d8598bd45e"
+    },
+    "fastapi-pro-best-practices": {
+      "computedHash": "5103890ef365214e76cf4244a204786200864383b9e73357abbe508523ead98b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:7b842b8ce96103d55eecb40cf2808bab8740897c586ff01237b08b729fbe30b1"
+    },
+    "figma": {
+      "computedHash": "2fa6c4f416e644ee28ab35e4f5d971f24e75492e748c99b8ac574a4bdd605ef8",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ddd5c29626c21b146628880347534331891133705a4a23e37e9c025175d19e97"
+    },
+    "figma-tokens-sync": {
+      "computedHash": "a3446c53f5c38648d721f47b01685fa7db7c81e865e2768db4bca59474a5acba",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:accf718f6575f652c4f670ffea0ea107860b8b419481bba135d3d34f2eeb8214"
+    },
+    "file-upload-dropzone": {
+      "computedHash": "e5d04ec90729c58be032585b03548539ba9d57056ae7a7cac22a95ed8e95b663",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:b8afeb5feca11d1c0de1e49deb3048d4d61814145a1ab868b2209919351bbe12"
+    },
+    "firecrawl-best-practices": {
+      "computedHash": "ffaf328a3ec84fe412a09751d91c87cdd2bee9b6588d806153e8a6e651b5b0ea",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:0f6dc8a68e1af213c1e5bb2134373d4e19d23d1c2fd0fabc241b02943009df27"
+    },
+    "focus-trap-keyboard": {
+      "computedHash": "dda64589208fa12916f281f27f748e26eaa381e8be993689d3874411f899caeb",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:dc6a06e132b64a99b5c4e11bf7ef801762506d3cdce508ee4e23ded9d4c39553"
+    },
+    "footer-layout-tailwind": {
+      "computedHash": "f6859d80871f8bb98ee05e12564f2f480e593c917fa29f48ab1f3470ad1f3e9b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c9cd960841640f4bc1bc51c2cdfedb3f7fe42670ff43b5a54e73bb0f4dc7984a"
+    },
+    "glassmorphism-tailwind": {
+      "computedHash": "5da764fa7fb55f36fc665ba6130f3adc5d91d7658a151fb21a6d3cd193d92aea",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:21198b979597de0ca252fb88fbb33a3599cafee9dde269f5b1766caaf8eed1c3"
+    },
+    "golang-best-practices": {
+      "computedHash": "2dfd2b62482bce317258532871339065a4f0b247235a7d099ecf03a48a818467",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:97338de3ac209dd7be98d4a0a78bf84075ccc6c58071a93fbb51c240c4246f42"
+    },
+    "gpt-taste": {
+      "computedHash": "57eadffb61df0eb28930d7e2c5bc9ee5a73b878618dad4670b4cedfddcebba2a",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:a608267e351622ac0d8dcc0ad2f36bfddf14bed62b24b9e4b74763dcf9119221"
+    },
+    "graphql-best-practices": {
+      "computedHash": "2a5fbbee027373396b2a0f1d0a251a6e648969bd1cafc4f9a5b573d6d8dc1f5c",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c2b70f21c42908f424c9763c6567b70c3b14f3dafaefa07fafdc5c4a75f26a3a"
+    },
+    "high-end-visual-design": {
+      "computedHash": "a71a06f0a3d5dbf1be7aaaeb178be87e363aa8966cc7077173d7bc722734ca01",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:b4060a9f990b71fce63fc04afd582f631c9d662bd17d770af5f59483fe8e2329"
+    },
+    "hono": {
+      "computedHash": "23bade886ebbc4e2e4430fe6a0a7fa841187d15c59f7d071cfce4dfdaf4b05d8",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:5e1b1d8dd9ccf2de688fddfc18f96e177ef328017964186a03b1f1dc21cc0b35"
+    },
+    "imagegen-frontend-mobile": {
+      "computedHash": "376be846ecaa5cc50dac4885c316160ec20c5368475ad2b6da518d2e12d4231e",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:2b6b78e3be3ac489b3abb977700a834738d2763b0917e5e1bb3d8e8d9df55b25"
+    },
+    "impeccable": {
+      "computedHash": "8ad81d42ff80dfc516fb6aab410952ff046b40d58a06afd2c23cec339d4921c2",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:217e77acf382cc8b720eb5eeac7711ca6adda7411eeb14f8975d705701b9a9f7"
+    },
+    "industrial-brutalist-ui": {
+      "computedHash": "cf3fa6f15b58285b73741a0aadae6aa7ee20941145e5e81dd5d0698dd7dd1637",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:b7665bcfc73c7b5b45d76c838168bbe096fdba4763eb1d154d79aa167ec86ff2"
+    },
+    "ios": {
+      "computedHash": "6fd097f6e96241250211cf326c10ffb1ca2a242eae23ccb85f04d7dfcd11d2cf",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:7d3c1a5a821fb9e1965f6207fbaf3fce31b112b532d4bde6bf1464346cf43e21"
+    },
+    "ios-design": {
+      "computedHash": "89d5461c106d01fdf2f25affe31c9b13d593d4e37bba3d769f707acd9f3c17c3",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:78393914c71b1684358f98b4bb3056afe75b90adfc82b925a82e43bdf03be36d"
+    },
+    "langchain-architecture": {
+      "computedHash": "498ae13028ce33fd51540deb0abe15a885d9cfe8726cf8831103cc5609d33f3b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ec9219808c43bf1ddc5d0702ec730da3931cdf998edcfa2e976b2da1701687d0"
+    },
+    "langchain-best-practices": {
+      "computedHash": "67e769b6a04e849485686d8c27dd2c1fcc36ec9216ba44fab917ad332539751b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f176e7334ee85604b8e77e065cf4f136d4157efbd9ca2342944076b18418634c"
+    },
+    "linux": {
+      "computedHash": "e75ef5b8a0ff24d5efb65aa03f8fdcbf0769c0337ff8b09f7dd9e0b348b7e3ac",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:797a7a6388577c8cd01bc9e1fecd7174645e7806da5c5c418f5cf7574019bec5"
+    },
+    "lucide-icons-react": {
+      "computedHash": "ed115971e2ff129ebbd13549490b199126e0c6808ede221b2d97cae7cf33474f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:e4716188264b9d74c439569f7345c8b4b7cddd72a81e6e1488f796db24e7d79c"
+    },
+    "mcp-architecture": {
+      "computedHash": "95f3ff30656bbe3b307e2b7ca4616128e4487b7d3f924ea194e69f330461ca4b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4b2669fce352eba592fee70d10dbb5ddc60960ef219480f383893cce16fe09a0"
+    },
+    "mcp-best-practices": {
+      "computedHash": "5af32d89831d100c2f0d493edd9a470d5fc7020bb8b9cf164523b13bfd14a6de",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ad9d61407ba1eab93dd2ca18fe3966d0a2775b67d3579493f81a78ba50bcea26"
+    },
+    "minimalist-ui": {
+      "computedHash": "e8c7f395117616fb83c1e85caa30e84b9953fd611fddcd692932c04ae9e188c6",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:881dea0bf02101324f35e25bfa070fafc4c25dc03423023f36c12a3c394419cb"
+    },
+    "mirror-fishnet-unity": {
+      "computedHash": "3eeee13a9fcbc3e806a00d4c8d08943be66812417c14795fb42be8b3bc7f260b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ab6371f6f554e4e5ee806c389e255ccbe1e889d4e37b16bfdf4ebce9b77543b2"
+    },
+    "mobile-app-design": {
+      "computedHash": "f21ee88db8bf6d0494238ba7d315bc12d875cb902745bee24c6d3762d7da140e",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f5a7f360ac4f04f48f26871e759f897f10b3bfcc64f52d7ad24d9fb08d9d3db3"
+    },
+    "multi-step-wizard-ui": {
+      "computedHash": "e974ddc4cb2ead1203b0bb4768b1829ff24d2fb6f3f86edd0719d0f331eb1c93",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f955b718bbd32e9e5ca78c09e726166978590f3ab80497b92098911a8575fab5"
+    },
+    "n8n": {
+      "computedHash": "7951f051e1fc0036ac1d3f5950c8686e432969a1ca56da1d4865bb451e50b477",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:563b30f0ad3edf9092f6f993a2b00a069628da2ed21be0f6fcfc4e405f307e7a"
+    },
+    "nextjs-architecture": {
+      "computedHash": "838c7dc09ee2ee12764a6eed571abf70774c70edb71174bf320e8f861da7710c",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:b47fb733a7df27c6c99e6001bf4b1ac61631d03cf78ef7a193c44cfad13c0bb5"
+    },
+    "nodejs-best-practices": {
+      "computedHash": "ec3e68c2a798946db8a8c6e259b78c6c85fe4c5914666a06543d7b62e7e81b58",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:563bf87b9806becce9d76903c108ca0a1973d947f737d825ad4aabd876c854b3"
+    },
+    "notifications-inbox-ui": {
+      "computedHash": "37b00d0f27bf3cd3192c4d6e5081438c1d9625430cd0944c5c0d982b927bc5d7",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:9fdfed0a9abcbb6a4f2ff5edd12d8da98174fa86fea853b2db7363257a63b43c"
+    },
+    "opencode-architecture": {
+      "computedHash": "faa71355b28ada22e95980c68880556a04f6b1659ccc9111438957d0504e8cbc",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c8f77d8696e8cd6752aa0c619f32a3a794787088f0715bf5de840ac24e34dee8"
+    },
+    "openhands-agent": {
+      "computedHash": "214d569c56c7d138b7a99282f82aaca191a3d6c3b3d99585331bd5f8ea8b0330",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:0a9a0c5af6a3f1ecbc38900571fab8b5230465fea107fafa3df38ca0f8e689c9"
+    },
+    "orpc-trpc-typesafe": {
+      "computedHash": "649c14328a7ed08a21070c84108b2de414920cdf710f079d233f6de03cc2bcd7",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:01f9beeab10334fe4c111e8b1459f030df3c23f94ffa826c9e20ad97b8a9dba1"
+    },
+    "physx-cloth": {
+      "computedHash": "60d25ae28812d3cd9480e8c9e8a0482ee6430fb1f41838e9cf0da8b99c95da52",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:10673efc8bc7d85939051f491324bee44a70b3ca7e7abbc335f4ff6cacab7373"
+    },
+    "pick-ui-library": {
+      "computedHash": "76caa3d451de9360c7d55fcef7d4ddfed5572a76a82fe69bce2fb95b5ddbed3a",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:09398dc4bd5dc6faa8436e317f405012f55d8d34b6e0b8da2dfab21ce487be99"
+    },
+    "playwright-best-practices": {
+      "computedHash": "50b5d81f81173a01e8d0b308923f7b35446e202a9e4099c5f8bb7f1cf906d5db",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c533322c610aec4692e07b89de15337c335db32bd8bc0fe38d74398f1e3e2e13"
+    },
+    "postgres-best-practices": {
+      "computedHash": "78052aebd948ff35d96c2af284e6c8816aa90717f91cc2c653d2bde128ac89bd",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4a74d49197703bd8f224e44bcf9773daf62ec1b9c422cf0e39a3327b87a66e68"
+    },
+    "pricing-table-shadcn": {
+      "computedHash": "cec6d70b81a2df62c13c0101d3c50aaf98da2576eb4eff3f1c0774197241eb5a",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:d9b71bfd50fb55a5e75cd79bac2bc3a84141b1ffcf745a037f8215b0dd4b4ff0"
+    },
+    "prisma-best-practices": {
+      "computedHash": "77e0c875418fea9d230c3c60e5d8d129443b6518cb9d69a727a4641aa9f046c9",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:45b25e752e2edc347662bee623d03c3538c935b13c008a5da9349d14c4878475"
+    },
+    "python-best-practices": {
+      "computedHash": "897f91ff06a120fc42c7fd0f2d93155986826b7f0d3ec5b84157704ec213451d",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:885d17d02670f5ca460960e2eefd3e1954734a6b5d226608b610c6d10a1285dd"
+    },
+    "radix-ui-primitives": {
+      "computedHash": "2c69de78ebd1331392dfbc34c5cd8f57f260dc82adcdf302fb279df6028008d7",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:8a678965900ea06a4f1b99cbca1764ccd50b41d2e57fd6cc4441a147491e518a"
+    },
+    "rag-architecture": {
+      "computedHash": "acab328f2621d75a0170f8c98eacd192590183b0426ddce58864d946b52c3e3b",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:6e0a82701a680c12c4c7c44b023d9a4a7501de12c62549888bd63ed6e4c94d77"
+    },
+    "rag-best-practices": {
+      "computedHash": "be7baf9bb94250fef7d7077820ea4e9dca934075369ab30a83090ffbd7d8dd33",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:1430f5659daff3d01f2db8081e15f57bb995812cb3a4cefe9bad1232cfece0b7"
+    },
+    "rails": {
+      "computedHash": "52826a6c8fadcbbf21b22355334a2d587083fe2f673298a524b869ad50588f1f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:44b78cc90dd4ab5288a4f6ef51ef44464e15f877b96b883b164cef464c220e8a"
+    },
+    "react-architecture": {
+      "computedHash": "db1ebb46b3745bf8cd46b8c4ed1eeafea519fcfa73c6bd8a86265b2d297684a0",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:d50579ef17270c14d80f5ff044981b743e2b09903ee33d0067110d3d933a6b07"
+    },
+    "react-native-best-practices": {
+      "computedHash": "4b715210ba93860185054ef712f15911207bd353aa630534f1dead4e9392b1c7",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f0b95205deb9e61734821329260777b5b0f99d75eb512116dd99444f84ff7503"
+    },
+    "redesign-existing-projects": {
+      "computedHash": "4065db28f774ba22efa9d5e4caa812135f39462aacb9c525c9ef535cf7019bcd",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:7032dd4ed6ae19af0e7bea15c9c889a3d6cd4a10bf85e5d6117b900a5e1b7fcf"
+    },
+    "redis-best-practices": {
+      "computedHash": "0dd94de63e469a86254af36ca6746b21a7bdfb205e0fe577573d03897e7fe50d",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:b9278acfc624aca4b111d137af0a8e57b5c5428da51629262e92d2671b10918d"
+    },
+    "remotion-pro-best-practices": {
+      "computedHash": "54b4d1f1aed39583193c284c4448d2d5fcb6c4a8a2451f49441272d2d9954002",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:e647f585475f89bcba83f9a16b675dccaf6e371e4141c0de48c8f42dd7036532"
+    },
+    "responsive-navbar-shadcn": {
+      "computedHash": "6836d43b90665437cd705f9f1f4e35ccf3df409dc6c6f976373a60a3eac3f887",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:002cd05f3db3db485809cf97f9c4604135993fbfaf89fc4d744c9428dce664f3"
+    },
+    "rust-pro-best-practices": {
+      "computedHash": "d768fcd393ed4a1b9b3b4edf1e10bd5675fb4fef3a147767c4fa731985d1a283",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:7392f49da24c938441b0a6add3b42ae2ec1dd40d831f380746623b236ee56532"
+    },
+    "saas-dashboard-ui": {
+      "computedHash": "7131f77421f988d0ebcef8524a4c6896a82e83b2900fc3820b2464694055a8c0",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4258e59ee0f4a134e4eb642c2be3688c967246c9bc4550112220db61dd20ab3c"
+    },
+    "security-best-practices": {
+      "computedHash": "9a136a968b9a682b9c35e3c333496222dc7408965792984419cb04528ea89d16",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:460cc296b099777a85ef682ea5a52547044009418090d83251263858e82d3fef"
+    },
+    "seo-best-practices": {
+      "computedHash": "5c984b315fac70a1d142b85aac6d02defa95ba4c7ba032246eb5690af7efd6bb",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:1893a2daee6f3c7f4e1b452881f78e7e15a763c7595ecd9970dd4fcc7ed7f801"
+    },
+    "settings-page-shadcn": {
+      "computedHash": "3dd70f46c6140efef50c6192717be878e461a7999ab69ed5d65415153438dd13",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:8958f3de7ee0d0b75ec063d590dd2a73c409a16045baf46d5d3da4c8305c47ee"
+    },
+    "shadcn": {
+      "computedHash": "d5126424173aceb81da24f7a5f0df013917cbfa10b9bba1b9bc61824a2818ffd",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:6e5874e421e5a5395ad6bd35d440e32a02fa3de1f4c3800b26bdfd4630edba0e"
+    },
+    "shadcn-architecture": {
+      "computedHash": "efc86e12dcc7ee3e8a6d4e086315e25a002af690b54fd803590c25a952b3b890",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:6fe4513459de553f5506ae48d0b67676ed45fd62e6a25df5bb2ba43278807d73"
+    },
+    "shadcn-badge-avatar": {
+      "computedHash": "f22cd4204a0ea482c91e161f7226075b6540c7bace9ca00b4c353a555b917de6",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:13c6ce63e34b464c84b9421fc8650f30f15589b610c62eaea73b74818245fbbd"
+    },
+    "shadcn-card-layouts": {
+      "computedHash": "fc7f2f3545ce44b78da662a214eeb0ff4782f8f6e39590efe4f054916cef0dcd",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:e74c1c40646daaaeeb0ff1f8e69a578bc605bd712575582b4c72ef24e2c22cea"
+    },
+    "shadcn-carousel-slider": {
+      "computedHash": "34472895f46f6c19ec702e26c6ae72bbc35be90334af454a91660acb93b7b2d2",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c0871fcdb0fe9d3e0846460f5f07fca18d5aebae54c64879d493e2787d1361dd"
+    },
+    "shadcn-chart-recharts": {
+      "computedHash": "41d4b64481184823edb885e5589f9077cef3951eb00a6f7510fb88abc9bb203a",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:0f2b051271486ed857f1773f956f335594b28d52f76c54bd3ca2ec7f9692d557"
+    },
+    "shadcn-combobox-search": {
+      "computedHash": "ba3349f14e1a62e158c196131945785ae5a18f91adb00d0c8701631145769c1e",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:53ead0ad8eca604bfe466da0cfbb31a2b2fb929583c9861cd6f6abc98af1fbe4"
+    },
+    "shadcn-command-palette": {
+      "computedHash": "a7a5e151b16076201b6620d93091ec84ff278196cdc53a2fd0a19e909911f5e4",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ce051394ce2f20ff065e7af6e19bf328d445d4c403885abf4f03fa2a0c004e20"
+    },
+    "shadcn-components": {
+      "computedHash": "c71dce505edff08c83484fd0f2ee8bfe2f158d2eead3f662b5f112c4e08d21f9",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:582b26e2f0fdcc956262d5d57353e151de8335d9ac1c17c460f04c1245bd1e3d"
+    },
+    "shadcn-dark-mode": {
+      "computedHash": "1a57faf2735f60722f9a50c509b657088704f576df0daf70e2bac6f5f6766c8f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f6250eafe1aa4792b89e001292ca8b1a2c2e2a5d059ee215a65dd3a927d7a71c"
+    },
+    "shadcn-data-table": {
+      "computedHash": "487bda1464cbec7e434e36aff3d122bcd1ed6670d7deff68b7874ca333205331",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:8ec59aa37bf07fa0ddcd1865a7a0dbe51bde957fa0fae9af859d928bdbab8a1d"
+    },
+    "shadcn-date-picker": {
+      "computedHash": "51b8115e86ba828ba92ea113e99d6cb5539d149555c7b10dfb6b7395505e6c7e",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:ca6bbee0dfbe9543c4362859b7f5ac53b2178bce221bd49d28fa4a08312c9dbe"
+    },
+    "shadcn-design-tokens": {
+      "computedHash": "8388f96d7e294280af260231970d2533c00ad2043478b20bc30f03d3080d3c5f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f137283b77536fb680ba932be439de17aa2bb9004820eaab383d78a64bd5afda"
+    },
+    "shadcn-dialog-modal": {
+      "computedHash": "243865a4d48754c5bf05a8c78961fe174c2fab184b63bb0552fedabd7e9deb69",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:0f09ebe8b3e8968e41f46ef289eaf3b8368b57651aaa4f81a3033e26267409ed"
+    },
+    "shadcn-dropdown-menu": {
+      "computedHash": "34308c4d8056819dc54d05c15eac4d1fd80e80a55121a812f689f1e234e90a6d",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:fa8b9d2a7e7795ba454f8d48f14f5fd2ab638f3460925d456836a79381272eba"
+    },
+    "shadcn-form-validation": {
+      "computedHash": "07ed11f78ac56a37a3b2c1470a2b56ee46f80f401268b9230c1276d38a835d73",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:bdd55559f9a0211dc4b70cb5111e65143741dd1c8cd5e2d11857b89a923dbe40"
+    },
+    "shadcn-sheet-drawer": {
+      "computedHash": "e1575a0b6a30a042b438797863fe2d0fbc7c62fa453aa93aadc1bc478b162a95",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:9e2ffc4ccf39f7427f5c1abd4069ba81891761db3e47d059476c05d7a92be961"
+    },
+    "shadcn-sidebar-navigation": {
+      "computedHash": "cfe20b208dc806b3c6675bf4eb3e19a3786b9ec8c6caeaf77ecdc084a8e46166",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:50c77d1e07b150fcea479b1e65a0da8b556a183e2d68febce578c5b1ef6609ed"
+    },
+    "shadcn-skeleton-loading": {
+      "computedHash": "8f4e718ab66144eee416be4d010f0f3bed048e9ed189e622e421b5fbff353cab",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4e0ba2eeb8c3a9fe13d723264956297b12ed3f14e626a04b945731ee1af0dd35"
+    },
+    "shadcn-tabs-accordion": {
+      "computedHash": "83f040e7fcebfcd58a3395b8aa6f9067041fd0498ec0aa11e61370952a0efbc8",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:6a339b50ea164cf5a8ae58e38123a46ca8c6fc1c7a6bd39a7360d2a098eb447d"
+    },
+    "shadcn-toast-sonner": {
+      "computedHash": "4e45a59b45b29f80a45613fab6afc86fc4b163f8d8626d64030396951b68b07d",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:cb9c9088fafb759da851b96b263adbf54e11af409387a72849dbf196ac80d310"
+    },
+    "shadcn-tokens-ui": {
+      "computedHash": "542c79d66094f882d2c63af77d5e313ce8698e8f77d08736285b45453ff0e46f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:e6fe27fd45d23ae922f3e353f8707407bd8767ca92e26fa9105762dea254e96d"
+    },
+    "shadcn-tooltip-popover": {
+      "computedHash": "3c1695889b28f07eb037e5f8bfbc7324f836c3974e5a6edf5c9107015cd0e00d",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c489a49f9adfb7c124fa2a7dbea82e9423b84da1e3cc7c17fc50bc7713fbb358"
+    },
+    "shadcn-ui": {
+      "computedHash": "a7a14c9b842f9a2b1cf946d16a93511c4e201e142d3d1d7da50fbc44434fcb19",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:74a164eaeaea97befe08d23f0fede6499d9bea29d223e42919a06390be312ca1"
+    },
+    "solidity-best-practices": {
+      "computedHash": "9a2f1010df16a5b16a2c99861ef056dc9b38ddf0581ed95245dcc61067a2ce9c",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:b779a64acf8ef23f4c426822b141d0d5a361fb0ef79434888fb6cf10ac218940"
+    },
+    "sql-server-tsql": {
+      "computedHash": "7fa76b4f6879d42abaf8442aa398fcaa2dee0bea725bd2a9687290f2e9dc2874",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:7653ba1b91d52393447417ca2dcdd71a4ef912ad8a9b23a5864007becbead98b"
+    },
+    "stitch-design-taste": {
+      "computedHash": "1eb6e2e5edf5cd45ee41f537cb4cb14d70edfb00572268ec76ed6000498c7142",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c11ce44f0880f8c159ff2ecd7016dc5b55a60afa0302a783ae3e19abe784356d"
+    },
+    "stripe-pro-best-practices": {
+      "computedHash": "88d00cf641a531a10f2add90c2a2a14169875f24be76bf98ea44299b949b5447",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:022e247f1387947ff1e32e82e9398856d9951748caf0c9057cee6d13f349a7d5"
+    },
+    "style-dictionary-tokens": {
+      "computedHash": "85ae89a26c4df806acc9997071e3ca9444778c88c5165f4ffbf3c532028e0974",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c0a96d9e01a995605308be5f44529a1fce009ceef03e3437c534b30a3fac3fc8"
+    },
+    "supabase-best-practices": {
+      "computedHash": "39d3de40fd7130de59b128e3f400a6771884df31d28d4a4ba1419e2525829204",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:3d4c221d7489314f78d2ca7d0392c46f882da53f65dfb449375dc878096dac27"
+    },
+    "swift": {
+      "computedHash": "163af2e6c7626540a3f66b1220bbe13654a9f7b8aa00564959a10beea4b2ffef",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:6a771ebbd076824c109a565c51355d015fcef3c1f5153f4d0dd83f882df4d9f5"
+    },
+    "tailwind": {
+      "computedHash": "a1bffe81e0c06cd0893a398784126fd35fbf125e5e9c352043a1ea6000c80e4d",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:5803d6b0d32c1f65a9feb06396ea609fe703b9276624f8d4eda2337055a10199"
+    },
+    "tailwind-animations": {
+      "computedHash": "6ea4e540ee07216549326d550a28b6c2fcde96e6c7fa34c0ef6e11dc9f3cc6bb",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:0f66bf75c13168d08f8e144080efb4a362c304abb4018faffb63aa970b052c7a"
+    },
+    "tailwind-architecture": {
+      "computedHash": "07da0e182468c428356f4f1fb968cabec690c681fb0b2e440df6907039b637f0",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:88f103cfbcbf882b1be070eb40813587686869c38dfb4ce8fa23f32c57b54485"
+    },
+    "tailwind-css": {
+      "computedHash": "9ef39ae2511502db97cad1f05bc652d4f4686c9186c223c3972536b0ed546d12",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:0714191035a732352c19c22567e54c2753b3d471ac667eb03dabc58314940aa1"
+    },
+    "tailwind-custom-plugins": {
+      "computedHash": "400be01c971dbd6866af7efc19202fb8b46cd17c2d908dcbade6d555d9dc8b3f",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:2ca379a176c39ace005d99d1e3e83c657761077f2950a2887ea57ddef8988a18"
+    },
+    "tailwind-design-system": {
+      "computedHash": "dc5500dd4a2d61f1292370757d2e3ca5924a2782011099c4dca2b37d252ac854",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:5e36a106a8cbf300aeb7f26e5c43703ee326be061f7a0e2aee5f6cad85e5ff80"
+    },
+    "tailwind-flexbox-patterns": {
+      "computedHash": "ed8e1ba19ef7050f01c9e4e6de537a4408aaa192e830a9a3e01e2d75ff935276",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:d6310479c819c41b8793c4afac8247a6addc278056680f57c1b44469e2408799"
+    },
+    "tailwind-responsive-grid": {
+      "computedHash": "379c24d504147cf96d5b89879e41a568ee27a9e216a7560a434595e13cb45986",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:617bc66afb322b5d6cab11ecf3eb5f4bbe41f209a6cc4daf4e452a4fc5b047ab"
+    },
+    "tailwind-shadcn-design-system": {
+      "computedHash": "30579c5e90e35b282c25ecddaf3a982b18c2115c66969027f251698456f6afa7",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c2260e83782e7a3313ee69c9218d2f6c2a12178329d4a00f9a18e079cd098fdc"
+    },
+    "tailwind-typography-prose": {
+      "computedHash": "c935767a02e001995488197531e5bd3e707da2ba90f6532e293c5e5eb509848c",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:262f08db41e234489d3dc12ad6465c0a0ea5d4433cec7ae7f7607d128c6fedec"
+    },
+    "tailwind-v4-theme": {
+      "computedHash": "0d96e361c1945fff93d9f63750619ad6579862d511b02d13c8eeef84bf1a99c8",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:a25e2c016dce491a96e7376ce71fb302a7055a87fc2d98c857bee4ea77915310"
+    },
+    "tanstack-router": {
+      "computedHash": "f0b0d8e370c4308d6f414e30d6501aa4db29e654dd0ae5b45fc49b3868780894",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:8abb26b02a564d2b91c3597150a5104f025409a0472aa90c1dda57d79fe3c2fa"
+    },
+    "telegram-bot-best-practices": {
+      "computedHash": "9a2fcf2e9f83f9da2321de486bf9d8d9a5844182f30804cdb07fc277f0f6e81c",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:334b5843e678a1db0cc3ec8fe2363fc190df150d0d98dcf951c14218a4d77aea"
+    },
+    "tokens": {
+      "computedHash": "991ec0fb51f7894daf472ab37ae5cae4f5757b3d1b259bb56b07f20aac96ab41",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:cd34f3d21207cfdbaeb5cb023dc4e74b1511b272892cc9207a9f0acf87a5bb2c"
+    },
+    "trpc-best-practices": {
+      "computedHash": "4923229c4a122a31c6192dd962015f455a7c46f73415ba00f46d5496e82a9273",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:989adaaa0f17dbe58b71e4f975b16c50b559e8746fa521f3298fe3cd47b996c2"
+    },
+    "typescript-architecture": {
+      "computedHash": "81feba599db6825a46855be4ab2ac42dff069c8ad67a93a8affc11f703ef9dff",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:edec98035d2ecbbf038b879bddf66fb9d90748b189617d1e4a7905603da954ef"
+    },
+    "ue5-gameplay-ability-system": {
+      "computedHash": "17f58ac2ebc614a9159789d4893b5aa07c05519782da4ceb400f844e95f3d224",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:3cd0b4d3a6748dcc97b789b435eff089ccf4eed3243ebdea8c42a50a892efa75"
+    },
+    "ui": {
+      "computedHash": "4005a060a57d05317fd82980ddf33a23e8e0692d6518090911db7a37735399ca",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:3bded08bc213b1245e8867e1dc6df7069b616f27916fea514a717b1f85797fac"
+    },
+    "ui-design": {
+      "computedHash": "a8cbdc135ae22fefd4389a00ecd321aae5efa3d06d88ee3a071d3b1198edad9a",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:48310595566cc4ca14afb63caa4678e12f752b25a6bc2075d05e4191d02c6cff"
+    },
+    "ui-taste": {
+      "computedHash": "a0ea196f1d355e16db4ac2a2397496da44ab73fbf91b008aaee9a44dc11f5b39",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:881ce5e7852daaa64c341fb90ac808f3cd6b10a2919733b81a07b76ada0c57c2"
+    },
+    "uizze-ui": {
+      "computedHash": "27a120593c17ca79cc6fa8ffce5b6fc9bbf2412a9bbd66ea867ef18aef7156a5",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:99865489d4ae54b502753fc7bcfbf638d932587d36c5cf54d6b4adbc3b96d2f7"
+    },
+    "ux": {
+      "computedHash": "e070b45a29da3cd08b4cae912c4de0f7e83ce2e4d8f24c100c34a543f4d8dcfa",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:927fb215ede5701729f46944f9826951ee82583b04536f381bcbd603c71f3ecb"
+    },
+    "vcpkg-dependencies": {
+      "computedHash": "277d8c1be506c62957090ca65e2129089086a22b34794752a02be9a1251130df",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4bac2fa50b3347d59f8931755ae9e0ab559e752c25e3b26c6bc5445b33b28776"
+    },
+    "vercel-ai": {
+      "computedHash": "8686c7f00dbc7d4b809b45a7de011e5983900f586a7243cd3c343b87c2645aaf",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:42d84ac5ea89213f869807022a2fd5ccb33bc3486cb1e1776262ca98f7ed97de"
+    },
+    "vercel-ai-architecture": {
+      "computedHash": "1965643281edfb5269dc6180a4763623303471ec144f8892e28581eaa0dbb0ef",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:e70f276a96b041357d31e9b65a9a20d2604eb6acca3b11783981f4709e4ba013"
+    },
+    "vercel-ai-best-practices": {
+      "computedHash": "a4c41ae8c291f8b0af7fcccb4323fe76421c967076a2195f686eb6a3c8420aa0",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:4ca4eb6e379ea9eb754d5d878e882d2d65895d211b9a7556e584e729877011c7"
+    },
+    "web-design": {
+      "computedHash": "5e2ce0c1943eedf657d0206fc0cd4729c3552a5317415d0fa33e6a20a924e1ab",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:f7e7fea4c62a7b86270f9b3d6e250b0243e8b22debf0f2042be29bb1d3382586"
+    },
+    "windows-service": {
+      "computedHash": "8e9ae1c07234009a5b78c8e6b24774de14cc2ed87ca823eab2c42f2a760b5afa",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:de418e892e4a1290cc2e0264517bf24582e8b8a483ca1702f5849cd66f71fde2"
+    },
+    "windsurf-architecture": {
+      "computedHash": "35e8c0344eb3828cbec8d246fac3d5f84159001ec0ffcd63fe738be65bc2b6f7",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:d0d13a2db04d8886b51d8e9a14767dcb0ff488f781ab11e4383642a1c57d2345"
+    },
+    "winui": {
+      "computedHash": "510ff31c4108b22f91621177d6f4e39fe0cc061d61a439ed349f381488b7da09",
+      "source": "shadcn-tokens-ui.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://shadcn-tokens-ui.surge.sh/",
+      "wellKnownDigest": "sha256:c76446be6d33aa53f60d86d952ad6222b4af45dacc48542f518da08484d32e0e"
+    }
+  },
+  "version": 2
+}
