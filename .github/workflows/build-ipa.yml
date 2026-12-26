@@ -31,6 +31,14 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Verify Info.plist files were preserved
+        run: |
+          /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" Jolly/Resources/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :NSSpeechRecognitionUsageDescription" Jolly/Resources/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :UIApplicationSceneManifest" Jolly/Resources/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" Jolly/Resources/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" JollyWidget/Info.plist
+
       - name: Build unsigned Release app
         run: |
           xcodebuild \
