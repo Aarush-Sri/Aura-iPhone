@@ -544,6 +544,7 @@ final class AppController: ObservableObject {
                 let parsed = DirectiveParser.parse(text, knownAnimations: self.spriteEngine.knownAnimations)
                 self.spriteEngine.play(parsed.animation, fallback: "idle")
             }
+            self.audioEngine.markPlaybackStreamComplete()
             if !self.audioEngine.isPlaying {
                 self.finishVoiceTurn()
             }
