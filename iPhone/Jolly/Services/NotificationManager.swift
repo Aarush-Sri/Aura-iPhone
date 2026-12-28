@@ -3,8 +3,8 @@ import Foundation
 import UserNotifications
 
 /// Local notifications for AURA alerts with Acknowledge / Snooze 30m / Dismiss banner actions
-/// plus optional spoken alert read-aloud via `AVSpeechSynthesizer`.
-final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
+/// plus reliable speaker-routed TTS playback via `AVSpeechSynthesizerDelegate`.
+final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, AVSpeechSynthesizerDelegate {
     static let categoryId = "JOLLY_ALERT"
     static let ackActionId = "JOLLY_ALERT_ACK"
     static let snoozeActionId = "JOLLY_ALERT_SNOOZE"
@@ -13,6 +13,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     var onAction: ((String, String) -> Void)? // (actionId, alertId)
 
     private let synthesizer = AVSpeechSynthesizer()
+    private var speechFinishedHandler: (() -> Void)?
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
 
     func configure() {
         let center = UNUserNotificationCenter.current()
@@ -56,24 +62,68 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func speakText(_ text: String) {
+    func speakText(_ text: String, onFinished: (() -> Void)? = nil) {
         let cleaned = DirectiveParser.cleanForSpeech(text)
-        guard !cleaned.isEmpty else { return }
+        guard !cleaned.isEmpty else {
+            onFinished?()
+            return
+        }
+
+        // Ensure TTS routes cleanly to the loud speaker or connected Bluetooth headphones.
+        PcmAudioEngine.activateForSpeechPlayback()
+
+        speechFinishedHandler = nil
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
+
+        speechFinishedHandler = onFinished
         let utterance = AVSpeechUtterance(string: cleaned)
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
-        utterance.pitchMultiplier = 1.04
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.01
+        utterance.pitchMultiplier = 1.02
+        utterance.voice = Self.preferredVoice()
         synthesizer.speak(utterance)
     }
 
     func stopSpeaking() {
+        speechFinishedHandler = nil
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
     }
+
+    private static func preferredVoice() -> AVSpeechSynthesisVoice? {
+        let englishVoices = AVSpeechSynthesisVoice.speechVoices().filter {
+            $0.language.lowercased().hasPrefix("en-us")
+        }
+        if let premium = englishVoices.first(where: { $0.quality == .premium }) {
+            return premium
+        }
+        if let enhanced = englishVoices.first(where: { $0.quality == .enhanced }) {
+            return enhanced
+        }
+        return AVSpeechSynthesisVoice(language: "en-US")
+    }
+
+    // MARK: - AVSpeechSynthesizerDelegate
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let handler = speechFinishedHandler
+        speechFinishedHandler = nil
+        DispatchQueue.main.async {
+            handler?()
+        }
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        let handler = speechFinishedHandler
+        speechFinishedHandler = nil
+        DispatchQueue.main.async {
+            handler?()
+        }
+    }
+
+    // MARK: - UNUserNotificationCenterDelegate
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,

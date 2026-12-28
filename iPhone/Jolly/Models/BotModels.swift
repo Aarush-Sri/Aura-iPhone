@@ -18,6 +18,11 @@ enum BotState: String, Codable, CaseIterable {
     }
 }
 
+enum MainViewMode: String, Equatable {
+    case voice
+    case chat
+}
+
 enum IslandSurfaceMode: Equatable {
     case compact
     case expanded
@@ -81,7 +86,7 @@ struct AppConfig: Codable, Equatable {
         wakeWordEnabled: true,
         keepAliveInBackground: true,
         autoSendAfterWake: true,
-        voiceSilenceTimeoutSeconds: 1.6,
+        voiceSilenceTimeoutSeconds: 1.25,
         alertsEnabled: true,
         speakAlerts: false,
         hapticFeedback: true,

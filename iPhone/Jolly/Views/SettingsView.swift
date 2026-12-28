@@ -42,8 +42,25 @@ struct SettingsView: View {
                             .padding(.top, 4)
                         }
 
-                        sectionCard("WAKE WORD & BACKGROUND") {
+                        sectionCard("WAKE WORD & VOICE") {
                             fieldRow("Wake Phrase", placeholder: "hey jolly", text: $draft.wakeWord, keyboard: .default)
+                            Divider().overlay(JollyTheme.divider)
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text("Auto-Send Pause Delay")
+                                        .font(.system(size: 13.5, weight: .medium))
+                                        .foregroundStyle(JollyTheme.textPrimary)
+                                    Spacer()
+                                    Text(String(format: "%.1fs", draft.voiceSilenceTimeoutSeconds))
+                                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                                        .foregroundStyle(JollyTheme.listening)
+                                }
+                                Slider(value: $draft.voiceSilenceTimeoutSeconds, in: 0.7...3.0, step: 0.1)
+                                    .tint(JollyTheme.listening)
+                                Text("Jolly automatically sends your voice after you pause speaking.")
+                                    .font(.system(size: 11.5))
+                                    .foregroundStyle(JollyTheme.textMuted)
+                            }
                             Divider().overlay(JollyTheme.divider)
                             toggleRow("Enable Wake Word", subtitle: "Listen on-device for your wake phrase", isOn: $draft.wakeWordEnabled)
                             Divider().overlay(JollyTheme.divider)

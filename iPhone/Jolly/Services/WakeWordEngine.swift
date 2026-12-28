@@ -91,10 +91,10 @@ final class WakeWordEngine {
         }
     }
 
-    func resumeIfDesired() {
+    func resumeIfDesired(afterDelay delay: TimeInterval = 0.55) {
         guard isStandbyDesired, !isListening else { return }
-        cooldownUntil = Date().addingTimeInterval(0.8)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+        cooldownUntil = Date().addingTimeInterval(max(1.2, delay + 1.0))
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self, self.isStandbyDesired, !self.isListening else { return }
             self.startSession()
         }
@@ -190,10 +190,10 @@ final class WakeWordEngine {
                 if let error {
                     let elapsed = Date().timeIntervalSince(self.sessionStartTime)
                     let nsErr = error as NSError
-                    // If on-device recognition fails quickly (e.g. missing offline asset), fall back automatically.
-                    if self.allowOnDevice && elapsed < 3.0 && nsErr.code != 216 && nsErr.code != 301 {
+                    // If on-device recognition fails quickly (e.g. missing offline asset), fall back immediately.
+                    if self.allowOnDevice && elapsed < 2.5 && nsErr.code != 216 && nsErr.code != 301 {
                         self.quickOnDeviceFailures += 1
-                        if self.quickOnDeviceFailures >= 2 {
+                        if self.quickOnDeviceFailures >= 1 {
                             self.allowOnDevice = false
                         }
                     }

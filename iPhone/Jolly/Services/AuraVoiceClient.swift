@@ -1,9 +1,10 @@
 import Foundation
 
 /// Realtime voice WebSocket client matching desktop `AuraVoiceClient.cs` (`/v1/voice/ws`).
-/// Sends 16kHz mono 16-bit PCM binary chunks sequentially via a bounded FIFO queue
-/// (preventing concurrent send storms over WAN/Cloudflare Tunnel) and keeps the socket
-/// alive with periodic pings.
+/// - Sends 16 kHz mono 16-bit PCM binary chunks sequentially via a bounded FIFO queue.
+/// - Drops stale queued audio frames when `commit` / `interrupt` is sent so control frames execute immediately.
+/// - Suppresses noisy socket errors during intentional teardown and tolerates isolated send blips.
+/// - Enforces a ready timeout so a stalled server/tunnel never traps the UI on "Connecting…".
 final class AuraVoiceClient: @unchecked Sendable {
     var onReady: (() -> Void)?
     var onAudioChunk: ((Data) -> Void)?
@@ -20,25 +21,29 @@ final class AuraVoiceClient: @unchecked Sendable {
     private let sendQueue = DispatchQueue(label: "com.jolly.voice.send", qos: .userInteractive)
     private var pendingMessages: [URLSessionWebSocketTask.Message] = []
     private var isSending = false
-    private let maxQueuedAudioFrames = 40 // ~2.4s cap @ 60ms chunks
+    private var consecutiveSendFailures = 0
+    private let maxQueuedAudioFrames = 32 // ~1.9s cap @ 60ms chunks
+    private let maxConsecutiveSendFailures = 3
 
     private var session: URLSession?
     private var task: URLSessionWebSocketTask?
     private var receiveTask: Task<Void, Never>?
     private var pingTask: Task<Void, Never>?
+    private var readyTimeoutTask: Task<Void, Never>?
     private var _isConnected = false
     private var _isReady = false
+    private var _isClosing = false
 
     var isConnected: Bool {
         stateLock.lock()
         defer { stateLock.unlock() }
-        return _isConnected
+        return _isConnected && !_isClosing
     }
 
     var isReady: Bool {
         stateLock.lock()
         defer { stateLock.unlock() }
-        return _isConnected && _isReady
+        return _isConnected && _isReady && !_isClosing
     }
 
     func connect(config: AppConfig, apiKey: String) throws {
@@ -65,7 +70,14 @@ final class AuraVoiceClient: @unchecked Sendable {
         task = wsTask
         _isConnected = true
         _isReady = false
+        _isClosing = false
         stateLock.unlock()
+
+        sendQueue.async { [weak self] in
+            self?.consecutiveSendFailures = 0
+            self?.pendingMessages.removeAll()
+            self?.isSending = false
+        }
 
         wsTask.resume()
 
@@ -81,40 +93,60 @@ final class AuraVoiceClient: @unchecked Sendable {
                 wsTask.sendPing { _ in }
             }
         }
+
+        // Fail cleanly if server accepts or hangs without ever sending {"type":"ready"}.
+        readyTimeoutTask = Task { [weak self, weak wsTask] in
+            try? await Task.sleep(nanoseconds: 12_000_000_000)
+            guard !Task.isCancelled, let self, let wsTask, self.isCurrentTask(wsTask) else { return }
+            if !self.isReady {
+                await MainActor.run { [weak self] in
+                    self?.onError?("Voice server didn't respond. Check your connection.")
+                }
+            }
+        }
     }
 
     func sendAudioChunk(_ pcmData: Data) {
         guard isReady, !pcmData.isEmpty else { return }
-        enqueueMessage(.data(pcmData), isControl: false)
+        enqueueMessage(.data(pcmData), isControl: false, dropPendingAudio: false)
     }
 
     func sendCommit() {
-        sendControl(["type": "commit"])
+        sendControl(["type": "commit"], dropPendingAudio: true)
     }
 
     func sendInterrupt() {
-        sendControl(["type": "interrupt"])
+        sendControl(["type": "interrupt"], dropPendingAudio: true)
     }
 
-    private func sendControl(_ dict: [String: Any]) {
+    private func sendControl(_ dict: [String: Any], dropPendingAudio: Bool) {
         guard isConnected,
               let data = try? JSONSerialization.data(withJSONObject: dict),
               let str = String(data: data, encoding: .utf8) else {
             return
         }
-        enqueueMessage(.string(str), isControl: true)
+        enqueueMessage(.string(str), isControl: true, dropPendingAudio: dropPendingAudio)
     }
 
-    private func enqueueMessage(_ message: URLSessionWebSocketTask.Message, isControl: Bool) {
+    private func enqueueMessage(
+        _ message: URLSessionWebSocketTask.Message,
+        isControl: Bool,
+        dropPendingAudio: Bool
+    ) {
         sendQueue.async { [weak self] in
             guard let self else { return }
             guard self.activeTask() != nil else { return }
 
+            if dropPendingAudio {
+                self.pendingMessages.removeAll {
+                    if case .data = $0 { return true }
+                    return false
+                }
+            }
+
             if isControl {
-                // Control frames (commit / interrupt) go straight to the front behind any in-flight frame.
                 self.pendingMessages.insert(message, at: 0)
             } else {
-                // Bound queued audio frames so a transient Cloudflare stall never causes runaway latency/memory.
                 if self.pendingMessages.count >= self.maxQueuedAudioFrames {
                     if let firstDataIdx = self.pendingMessages.firstIndex(where: {
                         if case .data = $0 { return true }
@@ -140,13 +172,19 @@ final class AuraVoiceClient: @unchecked Sendable {
         isSending = true
         wsTask.send(next) { [weak self] sendError in
             guard let self else { return }
-            if let sendError, self.isCurrentTask(wsTask) {
-                let msg = sendError.localizedDescription
-                Task { @MainActor [weak self] in
-                    self?.onError?("Voice send error: \(msg)")
-                }
-            }
             self.sendQueue.async {
+                if let sendError, self.isCurrentTask(wsTask) {
+                    self.consecutiveSendFailures += 1
+                    let shouldFail = self.consecutiveSendFailures >= self.maxConsecutiveSendFailures
+                    let msg = sendError.localizedDescription
+                    if shouldFail {
+                        Task { @MainActor [weak self] in
+                            self?.onError?("Voice connection lost: \(msg)")
+                        }
+                    }
+                } else {
+                    self.consecutiveSendFailures = 0
+                }
                 self.isSending = false
                 self.pumpSendQueue()
             }
@@ -154,12 +192,15 @@ final class AuraVoiceClient: @unchecked Sendable {
     }
 
     func disconnect() {
+        readyTimeoutTask?.cancel()
+        readyTimeoutTask = nil
         receiveTask?.cancel()
         receiveTask = nil
         pingTask?.cancel()
         pingTask = nil
 
         stateLock.lock()
+        _isClosing = true
         _isReady = false
         _isConnected = false
         let wsTask = task
@@ -171,6 +212,7 @@ final class AuraVoiceClient: @unchecked Sendable {
         sendQueue.async { [weak self] in
             self?.pendingMessages.removeAll()
             self?.isSending = false
+            self?.consecutiveSendFailures = 0
         }
 
         if let wsTask {
@@ -182,23 +224,24 @@ final class AuraVoiceClient: @unchecked Sendable {
     private func activeTask() -> URLSessionWebSocketTask? {
         stateLock.lock()
         defer { stateLock.unlock() }
-        return _isConnected ? task : nil
+        return (_isConnected && !_isClosing) ? task : nil
     }
 
     private func isCurrentTask(_ wsTask: URLSessionWebSocketTask) -> Bool {
         stateLock.lock()
         defer { stateLock.unlock() }
-        return _isConnected && task === wsTask
+        return _isConnected && !_isClosing && task === wsTask
     }
 
     private func clearTaskIfCurrent(_ wsTask: URLSessionWebSocketTask) -> Bool {
         stateLock.lock()
         defer { stateLock.unlock() }
         if task === wsTask {
+            let wasClosing = _isClosing
             _isConnected = false
             _isReady = false
             task = nil
-            return true
+            return !wasClosing
         }
         return false
     }
@@ -245,6 +288,8 @@ final class AuraVoiceClient: @unchecked Sendable {
     private func dispatch(_ ev: AuraVoiceEvent) {
         switch ev.type {
         case "ready":
+            readyTimeoutTask?.cancel()
+            readyTimeoutTask = nil
             stateLock.lock()
             _isReady = true
             stateLock.unlock()

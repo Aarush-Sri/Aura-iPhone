@@ -3,8 +3,8 @@ import Foundation
 import SwiftUI
 import UIKit
 
-/// Central coordinator connecting wake word, realtime voice, chat REST API, live alerts,
-/// sprite animation engine, notifications, and the Dynamic Island Live Activity.
+/// Central coordinator connecting wake word, hands-free realtime voice (with auto end-of-speech),
+/// chat REST API, live alerts, sprite animation engine, notifications, and Dynamic Island Live Activity.
 @MainActor
 final class AppController: ObservableObject {
     static let shared = AppController()
@@ -13,6 +13,7 @@ final class AppController: ObservableObject {
     @Published var apiKey: String
     @Published var botState: BotState = .idle
     @Published var surfaceMode: IslandSurfaceMode = .compact
+    @Published var activeViewMode: MainViewMode = .voice
     @Published var statusLabel: String = "Ready"
     @Published var wakeStatusText: String = "Standby off"
     @Published var isWakeActive: Bool = false
@@ -23,8 +24,14 @@ final class AppController: ObservableObject {
     @Published var lastReplyRaw: String = ""
     @Published var lastTranscript: String = ""
     @Published var micLevel: Double = 0
+    @Published var isUserSpeaking: Bool = false
+    @Published var speechSilenceProgress: Double = 0
     @Published var errorBanner: String?
+    @Published var lastFailedMessage: String?
     @Published var isVoiceSessionActive: Bool = false
+    @Published var isTextThinking: Bool = false
+    @Published var isSpeakingMessageId: UUID?
+    @Published var copiedMessageId: UUID?
     @Published var copiedFeedback: Bool = false
     @Published var showSettingsSheet: Bool = false
     @Published var showAlertsSheet: Bool = false
@@ -48,8 +55,10 @@ final class AppController: ObservableObject {
     private var sessionId: String?
     private var streamingReply = ""
     private var voiceReplyDone = false
+    private var hasCommittedCurrentTurn = false
     private var hideOutputTask: Task<Void, Never>?
     private var idleSleepTask: Task<Void, Never>?
+    private var thinkingTimeoutTask: Task<Void, Never>?
 
     private init() {
         let loaded = configStore.loadConfig()
@@ -66,6 +75,14 @@ final class AppController: ObservableObject {
 
     var hasApiKey: Bool {
         !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var isVoiceThinking: Bool {
+        isVoiceSessionActive && botState == .thinking
+    }
+
+    var isAnyThinking: Bool {
+        isTextThinking || isVoiceThinking
     }
 
     func bootstrap() {
@@ -88,7 +105,7 @@ final class AppController: ObservableObject {
             spriteEngine.resume()
             startAlertsIfConfigured()
             if config.wakeWordEnabled && isWakeActive && !isVoiceSessionActive {
-                wakeEngine.resumeIfDesired()
+                wakeEngine.resumeIfDesired(afterDelay: 0.35)
             }
         case .background:
             spriteEngine.pause()
@@ -109,6 +126,7 @@ final class AppController: ObservableObject {
         configStore.saveConfig(config)
         KeychainStore.saveApiKey(apiKey)
         wakeEngine.updateWakeWord(config.wakeWord)
+        audioEngine.updateSilenceTimeout(config.voiceSilenceTimeoutSeconds)
 
         startAlertsIfConfigured()
         if config.wakeWordEnabled {
@@ -191,41 +209,55 @@ final class AppController: ObservableObject {
         syncLiveActivity()
     }
 
-    // MARK: - Realtime Voice Session
+    // MARK: - Hands-Free Realtime Voice Session
 
-    func toggleVoiceSession() {
+    func toggleVoiceSession(stayInCurrentMode: Bool = false) {
         haptic(.medium)
         if isVoiceSessionActive {
-            stopVoiceSession(commitIfListening: botState == .listening)
+            if botState == .talking {
+                interruptReply()
+            } else if botState == .listening && (isUserSpeaking || !lastTranscript.isEmpty) {
+                commitVoiceTurn(manual: true)
+            } else {
+                cancelVoiceSession()
+            }
         } else {
-            startVoiceSession(initialCommand: nil)
+            startVoiceSession(initialCommand: nil, stayInCurrentMode: stayInCurrentMode)
         }
     }
 
-    func startVoiceSession(initialCommand: String? = nil) {
+    func startVoiceSession(initialCommand: String? = nil, stayInCurrentMode: Bool = false) {
         guard hasApiKey else {
             errorBanner = "Add your AURA API key in Settings first."
             showSettingsSheet = true
             return
         }
 
-        // If the wake word already captured a trailing command (e.g. "Hey Jolly, what's the weather?"),
-        // send it directly through chat so it's instant and reliable!
+        // If wake word already captured a trailing command (e.g. "Hey Jolly, what's the weather?"),
+        // send it directly through chat so it's instant and reliable.
         if let trailing = initialCommand?.trimmingCharacters(in: .whitespacesAndNewlines),
            trailing.count >= 2,
            config.autoSendAfterWake {
-            Task { await sendTextMessage(trailing, speakReply: true) }
+            Task { await sendTextMessage(trailing, speakReply: true, switchToChat: stayInCurrentMode) }
             return
         }
 
         cancelTimers()
-        notifications.stopSpeaking()
+        stopSpeakingMessage()
+        if !stayInCurrentMode {
+            activeViewMode = .voice
+        }
+
         let hadWakeActive = wakeEngine.isListening
         wakeEngine.pauseForActiveTurn()
         audioEngine.flushPlayback()
+
         streamingReply = ""
         voiceReplyDone = false
+        hasCommittedCurrentTurn = false
         lastTranscript = ""
+        isUserSpeaking = false
+        speechSilenceProgress = 0
         errorBanner = nil
         isVoiceSessionActive = true
         botState = .listening
@@ -244,7 +276,7 @@ final class AppController: ObservableObject {
             }
             if hadWakeActive {
                 // Give iOS a brief window to release the wake-word audio session cleanly.
-                try? await Task.sleep(nanoseconds: 160_000_000)
+                try? await Task.sleep(nanoseconds: 180_000_000)
                 guard self.isVoiceSessionActive else { return }
             }
             do {
@@ -255,19 +287,35 @@ final class AppController: ObservableObject {
         }
     }
 
-    func stopVoiceSession(commitIfListening: Bool = false) {
-        if commitIfListening && voiceClient.isReady {
+    func commitVoiceTurn(manual: Bool = false) {
+        guard isVoiceSessionActive, !hasCommittedCurrentTurn else { return }
+        hasCommittedCurrentTurn = true
+        isUserSpeaking = false
+        speechSilenceProgress = 0
+        audioEngine.stopMicCapture()
+
+        if voiceClient.isReady {
             voiceClient.sendCommit()
-            audioEngine.stopMicCapture()
             botState = .thinking
             surfaceMode = .thinking
             statusLabel = "Thinking…"
             spriteEngine.play("thinking", fallback: "idle")
+            if manual { haptic(.light) }
+            armThinkingTimeout()
             syncLiveActivity()
-            return
+        } else {
+            cancelVoiceSession()
         }
+    }
 
+    func cancelVoiceSession() {
+        cancelThinkingTimeout()
         isVoiceSessionActive = false
+        hasCommittedCurrentTurn = false
+        voiceReplyDone = false
+        streamingReply = ""
+        isUserSpeaking = false
+        speechSilenceProgress = 0
         audioEngine.stopAll()
         voiceClient.disconnect()
         botState = wakeEngine.isStandbyDesired ? .standby : .idle
@@ -277,26 +325,38 @@ final class AppController: ObservableObject {
         }
         spriteEngine.play("idle", fallback: "idle")
         if wakeEngine.isStandbyDesired {
-            wakeEngine.resumeIfDesired()
+            wakeEngine.resumeIfDesired(afterDelay: 0.5)
         }
         scheduleIdleSleepTimer()
         syncLiveActivity()
     }
 
+    func stopVoiceSession(commitIfListening: Bool = false) {
+        if commitIfListening {
+            commitVoiceTurn(manual: true)
+        } else {
+            cancelVoiceSession()
+        }
+    }
+
     func interruptReply() {
         haptic(.light)
-        notifications.stopSpeaking()
+        cancelThinkingTimeout()
+        stopSpeakingMessage()
         audioEngine.flushPlayback()
         if voiceClient.isConnected {
             voiceClient.sendInterrupt()
         }
-        botState = .idle
-        if wakeEngine.isStandbyDesired {
-            botState = .standby
-            wakeEngine.resumeIfDesired()
+        if isVoiceSessionActive {
+            finishVoiceTurn(resumeDelay: 0.45)
+        } else {
+            botState = wakeEngine.isStandbyDesired ? .standby : .idle
+            if wakeEngine.isStandbyDesired {
+                wakeEngine.resumeIfDesired(afterDelay: 0.45)
+            }
+            statusLabel = wakeEngine.isStandbyDesired ? "Standby · \"\(config.wakeWord)\"" : "Ready"
+            syncLiveActivity()
         }
-        statusLabel = wakeEngine.isStandbyDesired ? "Standby · \"\(config.wakeWord)\"" : "Ready"
-        syncLiveActivity()
     }
 
     // MARK: - Text Chat Command
@@ -305,10 +365,23 @@ final class AppController: ObservableObject {
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         inputText = ""
-        Task { await sendTextMessage(text, speakReply: false) }
+        activeViewMode = .chat
+        Task { await sendTextMessage(text, speakReply: false, switchToChat: true) }
     }
 
-    func sendTextMessage(_ text: String, speakReply: Bool = false) async {
+    func sendQuickPrompt(_ prompt: String) {
+        activeViewMode = .chat
+        Task { await sendTextMessage(prompt, speakReply: false, switchToChat: true) }
+    }
+
+    func retryLastFailedMessage() {
+        guard let failed = lastFailedMessage, !failed.isEmpty else { return }
+        lastFailedMessage = nil
+        errorBanner = nil
+        Task { await sendTextMessage(failed, speakReply: false, switchToChat: true) }
+    }
+
+    func sendTextMessage(_ text: String, speakReply: Bool = false, switchToChat: Bool = true) async {
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty else { return }
         guard hasApiKey else {
@@ -319,16 +392,22 @@ final class AppController: ObservableObject {
 
         cancelTimers()
         errorBanner = nil
-        notifications.stopSpeaking()
+        lastFailedMessage = nil
+        stopSpeakingMessage()
         audioEngine.flushPlayback()
         if isVoiceSessionActive {
-            stopVoiceSession(commitIfListening: false)
+            cancelVoiceSession()
         }
         if wakeEngine.isStandbyDesired && speakReply {
             wakeEngine.pauseForActiveTurn()
         }
 
-        appendMessage(ChatMessage(role: .user, content: cleaned, source: "ios"))
+        if switchToChat {
+            activeViewMode = .chat
+        }
+
+        appendMessage(ChatMessage(role: .user, content: cleaned, source: speakReply ? "ios-voice" : "ios"))
+        isTextThinking = true
         botState = .thinking
         surfaceMode = .thinking
         statusLabel = "Thinking…"
@@ -348,24 +427,29 @@ final class AppController: ObservableObject {
             }
 
             let parsed = DirectiveParser.parse(response.reply, knownAnimations: spriteEngine.knownAnimations)
+            let replyMsg = ChatMessage(role: .assistant, content: response.reply, source: "aura")
+            isTextThinking = false
             lastReplyRaw = response.reply
-            appendMessage(ChatMessage(role: .assistant, content: response.reply, source: "aura"))
+            appendMessage(replyMsg)
 
-            botState = speakReply ? .talking : .idle
+            botState = speakReply ? .talking : (wakeEngine.isStandbyDesired ? .standby : .idle)
             surfaceMode = .output
-            statusLabel = speakReply ? "Speaking" : "Jolly"
+            statusLabel = speakReply ? "Speaking…" : (wakeEngine.isStandbyDesired ? "Standby · \"\(config.wakeWord)\"" : "Ready")
             spriteEngine.play(parsed.animation, fallback: "idle")
             haptic(.light)
 
             if speakReply {
-                notifications.speakText(parsed.spokenText)
-                let approxSec = max(2.2, min(14.0, Double(parsed.spokenText.count) / 14.0))
-                try? await Task.sleep(nanoseconds: UInt64(approxSec * 1_000_000_000))
-                if botState == .talking && !isVoiceSessionActive {
-                    botState = wakeEngine.isStandbyDesired ? .standby : .idle
-                    statusLabel = wakeEngine.isStandbyDesired ? "Standby · \"\(config.wakeWord)\"" : "Ready"
-                    if wakeEngine.isStandbyDesired {
-                        wakeEngine.resumeIfDesired()
+                isSpeakingMessageId = replyMsg.id
+                notifications.speakText(parsed.spokenText) { [weak self] in
+                    guard let self else { return }
+                    self.isSpeakingMessageId = nil
+                    if !self.isVoiceSessionActive {
+                        self.botState = self.wakeEngine.isStandbyDesired ? .standby : .idle
+                        self.statusLabel = self.wakeEngine.isStandbyDesired ? "Standby · \"\(self.config.wakeWord)\"" : "Ready"
+                        if self.wakeEngine.isStandbyDesired {
+                            self.wakeEngine.resumeIfDesired(afterDelay: 0.6)
+                        }
+                        self.syncLiveActivity()
                     }
                 }
             }
@@ -373,11 +457,62 @@ final class AppController: ObservableObject {
             scheduleIdleSleepTimer()
             syncLiveActivity()
         } catch {
+            isTextThinking = false
+            lastFailedMessage = cleaned
             errorBanner = error.localizedDescription
             botState = wakeEngine.isStandbyDesired ? .standby : .idle
             surfaceMode = .compact
             statusLabel = "Error"
             spriteEngine.play("annoyed", fallback: "idle")
+            if wakeEngine.isStandbyDesired && speakReply {
+                wakeEngine.resumeIfDesired(afterDelay: 0.5)
+            }
+            syncLiveActivity()
+        }
+    }
+
+    func speakMessage(_ message: ChatMessage) {
+        if isSpeakingMessageId == message.id {
+            stopSpeakingMessage()
+            return
+        }
+        if isVoiceSessionActive {
+            cancelVoiceSession()
+        }
+        let hadWake = wakeEngine.isListening
+        if hadWake {
+            wakeEngine.pauseForActiveTurn()
+        }
+        let parsed = DirectiveParser.parse(message.content, knownAnimations: spriteEngine.knownAnimations)
+        isSpeakingMessageId = message.id
+        botState = .talking
+        statusLabel = "Speaking…"
+        spriteEngine.play(parsed.animation, fallback: "talking")
+        syncLiveActivity()
+
+        notifications.speakText(parsed.spokenText) { [weak self] in
+            guard let self else { return }
+            self.isSpeakingMessageId = nil
+            if !self.isVoiceSessionActive {
+                self.botState = self.wakeEngine.isStandbyDesired ? .standby : .idle
+                self.statusLabel = self.wakeEngine.isStandbyDesired ? "Standby · \"\(self.config.wakeWord)\"" : "Ready"
+                if self.wakeEngine.isStandbyDesired {
+                    self.wakeEngine.resumeIfDesired(afterDelay: 0.6)
+                }
+                self.syncLiveActivity()
+            }
+        }
+    }
+
+    func stopSpeakingMessage() {
+        isSpeakingMessageId = nil
+        notifications.stopSpeaking()
+        if !isVoiceSessionActive && botState == .talking {
+            botState = wakeEngine.isStandbyDesired ? .standby : .idle
+            statusLabel = wakeEngine.isStandbyDesired ? "Standby · \"\(config.wakeWord)\"" : "Ready"
+            if wakeEngine.isStandbyDesired {
+                wakeEngine.resumeIfDesired(afterDelay: 0.5)
+            }
             syncLiveActivity()
         }
     }
@@ -398,6 +533,7 @@ final class AppController: ObservableObject {
         sessionId = nil
         lastReplyRaw = ""
         lastTranscript = ""
+        lastFailedMessage = nil
         configStore.saveHistory([], maxCount: config.maxHistoryMessages)
         configStore.saveSessionId(nil)
         surfaceMode = .compact
@@ -414,6 +550,18 @@ final class AppController: ObservableObject {
         Task {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             copiedFeedback = false
+        }
+    }
+
+    func copyMessage(_ message: ChatMessage) {
+        UIPasteboard.general.string = DirectiveParser.formatForClipboard(message.content)
+        copiedMessageId = message.id
+        haptic(.light)
+        Task {
+            try? await Task.sleep(nanoseconds: 1_400_000_000)
+            if copiedMessageId == message.id {
+                copiedMessageId = nil
+            }
         }
     }
 
@@ -486,7 +634,7 @@ final class AppController: ObservableObject {
             AudioServicesPlaySystemSound(1113)
             self.haptic(.heavy)
             self.spriteEngine.play("surprised", fallback: "listening")
-            self.startVoiceSession(initialCommand: trailing)
+            self.startVoiceSession(initialCommand: trailing, stayInCurrentMode: false)
         }
         wakeEngine.onStatusChanged = { [weak self] active, label in
             self?.isWakeActive = active
@@ -501,7 +649,10 @@ final class AppController: ObservableObject {
         voiceClient.onReady = { [weak self] in
             guard let self, self.isVoiceSessionActive else { return }
             do {
-                try self.audioEngine.startMicCapture()
+                try self.audioEngine.startMicCapture(
+                    silenceTimeout: self.config.voiceSilenceTimeoutSeconds,
+                    enableAutoEndpointing: true
+                )
                 self.botState = .listening
                 self.surfaceMode = .listening
                 self.statusLabel = "Listening…"
@@ -513,7 +664,12 @@ final class AppController: ObservableObject {
         }
         voiceClient.onAudioChunk = { [weak self] data in
             guard let self else { return }
+            self.cancelThinkingTimeout()
+            // Half-duplex echo protection: ensure mic is off the moment Jolly begins speaking.
             if self.botState != .talking {
+                self.audioEngine.stopMicCapture()
+                self.isUserSpeaking = false
+                self.speechSilenceProgress = 0
                 self.botState = .talking
                 self.surfaceMode = .talking
                 self.statusLabel = "Speaking…"
@@ -523,24 +679,37 @@ final class AppController: ObservableObject {
             self.audioEngine.enqueuePcm24k(data)
         }
         voiceClient.onTranscriptPartial = { [weak self] text in
-            guard let self else { return }
-            self.lastTranscript = text
-            self.statusLabel = text.isEmpty ? "Listening…" : text
+            guard let self, self.isVoiceSessionActive else { return }
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                self.audioEngine.notifyServerSpeechActivity()
+                self.lastTranscript = trimmed
+                self.statusLabel = trimmed
+            }
         }
         voiceClient.onTranscriptFinal = { [weak self] text in
-            guard let self else { return }
-            if !text.isEmpty {
-                self.lastTranscript = text
-                self.appendMessage(ChatMessage(role: .user, content: text, source: "ios-voice"))
+            guard let self, self.isVoiceSessionActive else { return }
+            self.hasCommittedCurrentTurn = true
+            self.isUserSpeaking = false
+            self.speechSilenceProgress = 0
+            // Stop mic immediately so speaker audio never leaks back into the turn.
+            self.audioEngine.stopMicCapture()
+
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                self.lastTranscript = trimmed
+                self.appendMessage(ChatMessage(role: .user, content: trimmed, source: "ios-voice"))
             }
             self.botState = .thinking
             self.surfaceMode = .thinking
             self.statusLabel = "Thinking…"
             self.spriteEngine.play("thinking", fallback: "idle")
+            self.armThinkingTimeout()
             self.syncLiveActivity()
         }
         voiceClient.onTextDelta = { [weak self] delta in
             guard let self else { return }
+            self.cancelThinkingTimeout()
             self.streamingReply += delta
             self.lastReplyRaw = self.streamingReply
             if self.surfaceMode != .talking {
@@ -548,10 +717,13 @@ final class AppController: ObservableObject {
             }
         }
         voiceClient.onToolCallStarted = { [weak self] tool in
-            self?.statusLabel = tool.isEmpty ? "Running tool…" : "Running \(tool)…"
+            guard let self else { return }
+            self.armThinkingTimeout()
+            self.statusLabel = tool.isEmpty ? "Running tool…" : "Running \(tool)…"
         }
         voiceClient.onReplyDone = { [weak self] finalText in
             guard let self else { return }
+            self.cancelThinkingTimeout()
             self.voiceReplyDone = true
             let text = finalText.isEmpty ? self.streamingReply : finalText
             if !text.isEmpty {
@@ -560,9 +732,11 @@ final class AppController: ObservableObject {
                 let parsed = DirectiveParser.parse(text, knownAnimations: self.spriteEngine.knownAnimations)
                 self.spriteEngine.play(parsed.animation, fallback: "idle")
             }
-            self.audioEngine.markPlaybackStreamComplete()
-            if !self.audioEngine.isPlaying {
-                self.finishVoiceTurn()
+            self.audioEngine.markPlaybackStreamComplete { [weak self] in
+                guard let self else { return }
+                if self.isVoiceSessionActive {
+                    self.finishVoiceTurn()
+                }
             }
         }
         voiceClient.onInterrupted = { [weak self] in
@@ -574,15 +748,34 @@ final class AppController: ObservableObject {
         }
         voiceClient.onDisconnected = { [weak self] in
             guard let self, self.isVoiceSessionActive else { return }
-            self.stopVoiceSession(commitIfListening: false)
+            self.cancelVoiceSession()
         }
 
-        // Audio I/O
+        // Audio I/O & Adaptive End-of-Speech VAD
         audioEngine.onMicChunk = { [weak self] chunk in
             self?.voiceClient.sendAudioChunk(chunk)
         }
         audioEngine.onMicLevel = { [weak self] level in
             self?.micLevel = level
+        }
+        audioEngine.onSpeechStarted = { [weak self] in
+            guard let self, self.isVoiceSessionActive, self.botState == .listening else { return }
+            self.isUserSpeaking = true
+            if self.lastTranscript.isEmpty {
+                self.statusLabel = "Hearing you…"
+            }
+        }
+        audioEngine.onSpeechSilenceProgress = { [weak self] progress in
+            guard let self, self.isVoiceSessionActive, self.botState == .listening else { return }
+            self.speechSilenceProgress = progress
+        }
+        audioEngine.onSpeechEnded = { [weak self] in
+            guard let self, self.isVoiceSessionActive, self.botState == .listening else { return }
+            self.commitVoiceTurn(manual: false)
+        }
+        audioEngine.onSpeechTimeout = { [weak self] in
+            guard let self, self.isVoiceSessionActive, self.botState == .listening else { return }
+            self.cancelVoiceSession()
         }
         audioEngine.onPlaybackIdle = { [weak self] in
             guard let self else { return }
@@ -629,23 +822,35 @@ final class AppController: ObservableObject {
         }
     }
 
-    private func finishVoiceTurn() {
+    private func finishVoiceTurn(resumeDelay: TimeInterval = 0.6) {
+        cancelThinkingTimeout()
         isVoiceSessionActive = false
+        hasCommittedCurrentTurn = false
+        voiceReplyDone = false
+        streamingReply = ""
+        isUserSpeaking = false
+        speechSilenceProgress = 0
         audioEngine.stopAll()
         voiceClient.disconnect()
         botState = wakeEngine.isStandbyDesired ? .standby : .idle
         surfaceMode = lastReplyRaw.isEmpty ? .compact : .output
         statusLabel = wakeEngine.isStandbyDesired ? "Standby · \"\(config.wakeWord)\"" : "Ready"
         if wakeEngine.isStandbyDesired {
-            wakeEngine.resumeIfDesired()
+            wakeEngine.resumeIfDesired(afterDelay: resumeDelay)
         }
         scheduleIdleSleepTimer()
         syncLiveActivity()
     }
 
     private func failVoiceSession(_ message: String) {
+        cancelThinkingTimeout()
         errorBanner = message
         isVoiceSessionActive = false
+        hasCommittedCurrentTurn = false
+        voiceReplyDone = false
+        streamingReply = ""
+        isUserSpeaking = false
+        speechSilenceProgress = 0
         audioEngine.stopAll()
         voiceClient.disconnect()
         botState = wakeEngine.isStandbyDesired ? .standby : .idle
@@ -653,9 +858,23 @@ final class AppController: ObservableObject {
         statusLabel = "Voice error"
         spriteEngine.play("annoyed", fallback: "idle")
         if wakeEngine.isStandbyDesired {
-            wakeEngine.resumeIfDesired()
+            wakeEngine.resumeIfDesired(afterDelay: 0.6)
         }
         syncLiveActivity()
+    }
+
+    private func armThinkingTimeout() {
+        thinkingTimeoutTask?.cancel()
+        thinkingTimeoutTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 28_000_000_000)
+            guard !Task.isCancelled, let self, self.isVoiceSessionActive, self.botState == .thinking else { return }
+            self.failVoiceSession("Timed out waiting for Jolly's reply.")
+        }
+    }
+
+    private func cancelThinkingTimeout() {
+        thinkingTimeoutTask?.cancel()
+        thinkingTimeoutTask = nil
     }
 
     private func handleAlertUpdatedLocally(_ updated: AlertRecord) {
@@ -678,6 +897,7 @@ final class AppController: ObservableObject {
         hideOutputTask = nil
         idleSleepTask?.cancel()
         idleSleepTask = nil
+        cancelThinkingTimeout()
     }
 
     private func scheduleIdleSleepTimer() {
@@ -702,8 +922,6 @@ final class AppController: ObservableObject {
         case .standby: mode = currentAlert != nil ? "alert" : "standby"
         case .idle: mode = currentAlert != nil ? "alert" : "paused"
         }
-        // Keep the Dynamic Island Live Activity running whenever enabled by the user
-        // so status is immediately visible across Standby, Voice, Alerts, and Ready states.
         liveActivity.sync(
             enabled: config.liveActivityEnabled,
             mode: mode,
